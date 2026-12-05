@@ -16,6 +16,9 @@ for locale in es en pt; do
   demo=$(fetch "$base/$locale/demo/")
   [[ "$demo" == *'data-demo-host'* ]] || { echo "The $locale demo does not look like the Lumen demo." >&2; exit 1; }
   [[ "$demo" == *'name="robots" content="noindex, nofollow"'* ]] || { echo "The $locale demo is missing noindex." >&2; exit 1; }
+  tour=$(fetch "$base/$locale/tour-360/")
+  [[ "$tour" == *'tour-title'* ]] || { echo "The $locale 360 tour does not look like the tour page." >&2; exit 1; }
+  [[ "$tour" == *'name="robots" content="noindex, nofollow"'* ]] || { echo "The $locale 360 tour is missing noindex." >&2; exit 1; }
 done
 robots=$(fetch "$base/robots.txt")
 [[ "$robots" == *'Disallow: /'* ]] || { echo 'robots.txt must disallow everything during the test publication.' >&2; exit 1; }

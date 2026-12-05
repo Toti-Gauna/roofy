@@ -160,7 +160,8 @@
     "footer": {
       "label": "Rodapé",
       "note": "Site de teste da Eclipse. Ainda não aparece nos buscadores."
-    }
+    },
+    "tour360Link": "Ver o tour 360 de uma casa"
   },
   "languages": {
     "label": "Idioma",
@@ -1364,5 +1365,123 @@
   "autoTour": {
     "resume": "Continuar o tour automático",
     "stop": "Encerrar o tour"
+  },
+  "tour360Meta": {
+    "title": "Tour 360 de uma casa · Eclipse para imobiliárias",
+    "description": "Percorra a Casa Aurora, uma casa fictícia, como se você estivesse lá dentro. Assim fica um tour 360 para mostrar imóveis."
+  },
+  "tour360": {
+    "skip": "Ir para o conteúdo",
+    "toSite": "Ir para o site",
+    "section": "Tour 360",
+    "title": "Deixe que <em>percorram</em> antes de visitar.",
+    "lead": "Com um tour 360, o interessado entra no imóvel pelo celular: olha cada ambiente, passa de um para outro e entende a planta. Quem chega à visita já está convencido.",
+    "demoBadge": "Demo",
+    "demoNote": "A Casa Aurora é uma casa fictícia, recriada em 3D para esta demo. Num imóvel real, o tour é feito com fotos 360 de cada ambiente.",
+    "viewer": {
+      "label": "Tour 360 da Casa Aurora",
+      "enter": "Entrar na casa",
+      "loading": "Preparando a casa…",
+      "coverNote": "Cinco ambientes, o pátio e a piscina. Olhe para todos os lados e passe de um para outro.",
+      "unsupported": "Este navegador não consegue mostrar a vista 3D. Você ainda pode ver a planta da casa.",
+      "lost": "A vista foi fechada. Entre de novo para continuar o percurso.",
+      "hint": "Arraste para olhar · Toque nos círculos para mudar de ambiente",
+      "hintKeys": "Teclado: setas para girar, + e − para aproximar",
+      "rooms": "Ambientes",
+      "left": "Girar para a esquerda",
+      "right": "Girar para a direita",
+      "zoomIn": "Aproximar",
+      "zoomOut": "Afastar",
+      "auto": "Girar sozinha",
+      "fullscreen": "Tela cheia",
+      "exitFullscreen": "Sair da tela cheia",
+      "plan": "Ver a planta",
+      "close": "Fechar o detalhe",
+      "goTo": "Ir para {room}",
+      "arrived": "Você está em {room}.",
+      "canvas": "Vista 360 de {room}. Arraste ou use as setas para olhar em volta.",
+      "open": "Ver detalhe: {title}"
+    },
+    "rooms": {
+      "living": "Sala",
+      "cocina": "Cozinha e jantar",
+      "dormitorio": "Quarto",
+      "bano": "Banheiro",
+      "patio": "Pátio e piscina"
+    },
+    "info": {
+      "ventanal": {
+        "title": "Janelão para o pátio",
+        "text": "4,5 m de vidro de correr: a sala se abre inteira para o deck."
+      },
+      "piso": {
+        "title": "Piso de carvalho",
+        "text": "Tábuas de madeira natural na sala e no quarto."
+      },
+      "isla": {
+        "title": "Ilha da cozinha",
+        "text": "Bancada de pedra que desce pelas laterais, com armários embaixo."
+      },
+      "placard": {
+        "title": "Armário planejado",
+        "text": "3,5 m de parede a parede, até o teto."
+      },
+      "ducha": {
+        "title": "Box com vidro",
+        "text": "Piso nivelado, vidro temperado e janela alta."
+      },
+      "pileta": {
+        "title": "Piscina",
+        "text": "6 × 3,2 m, com solário e deck de madeira junto à casa."
+      }
+    },
+    "sheet": {
+      "label": "Ficha do imóvel",
+      "name": "Casa Aurora",
+      "covered": "96 m² de área construída",
+      "bedrooms": "1 quarto",
+      "baths": "1 banheiro",
+      "pool": "Piscina e deck",
+      "orientation": "Sala voltada para o norte"
+    },
+    "gets": {
+      "section": "O que o interessado vê",
+      "title": "A casa inteira, <em>no celular</em>.",
+      "lead": "O mesmo que você acabou de percorrer, com o imóvel que quiser mostrar.",
+      "items": {
+        "rooms": {
+          "name": "Cada ambiente em 360",
+          "text": "Olha para todos os lados com o dedo ou o mouse e aproxima o que interessa."
+        },
+        "walk": {
+          "name": "De um ambiente para outro",
+          "text": "Um círculo em cada porta: percorre a casa na ordem em que faria pessoalmente."
+        },
+        "plan": {
+          "name": "A planta, com onde ele está",
+          "text": "Entende a distribuição sem perguntar e pula para qualquer ambiente pela lista."
+        },
+        "details": {
+          "name": "Detalhes onde importam",
+          "text": "Medidas, materiais e orientação no lugar certo: o que uma foto não conta."
+        },
+        "phone": {
+          "name": "Feito para o celular",
+          "text": "Usa com uma mão, em tela cheia, sem instalar nada."
+        },
+        "link": {
+          "name": "Um link para compartilhar",
+          "text": "Para mandar pelo WhatsApp ou colocar no anúncio do imóvel."
+        }
+      }
+    },
+    "cta": {
+      "title": "Quer tours assim para <em>os seus imóveis</em>?",
+      "text": "Mande uma mensagem e contamos como é feito, quanto tempo leva e o que precisamos de cada imóvel.",
+      "whatsapp": "Escrever no WhatsApp",
+      "message": "Olá, vi o tour 360 de demo da Eclipse para imobiliárias e quero tours assim para os meus imóveis.",
+      "note": "O tour 360 ainda não tem preço publicado: passamos pelo WhatsApp.",
+      "demo": "Ver a demo do sistema"
+    }
   }
 }

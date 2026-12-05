@@ -2,7 +2,7 @@ import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing, type Locale } from '@/i18n/routing';
-import { BackToEclipse, SiteNav } from '@/components/SiteNav';
+import { BackToEclipse, SiteNav, Tour360Link } from '@/components/SiteNav';
 import { Hero } from '@/components/hero/Hero';
 import { Offer, OFFER_FEATURES } from '@/components/site/Offer';
 import { Others, type OtherItem } from '@/components/site/Others';
@@ -124,6 +124,9 @@ export default async function SitePage({ params }: { params: Promise<{ locale: s
           <BackToEclipse locale={l} className="btn btn-ghost btn-sm">
             {th('back')}
           </BackToEclipse>
+          <Tour360Link locale={l} className="btn btn-ghost btn-sm">
+            {t('tour360Link')}
+          </Tour360Link>
           <p className="label">{t('footer.note')}</p>
         </footer>
         <AutoTourButton text={{ resume: tt('resume'), stop: tt('stop') }} />

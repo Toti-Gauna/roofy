@@ -64,6 +64,14 @@ Eclipse-Web**: si algo no está acá, manda su `CLAUDE.md`.
 - Láminas (`components/sections/products/`, copia de Eclipse-Web): `<Plate id>` las dibuja una vez al entrar y después
   sigue su bucle mientras se ven (`plateLife`). Secciones y su número/fase: `lib/sections.ts`.
 
+## Tour 360 (`/<idioma>/tour-360/`)
+
+- Página para vender tours 360: Casa Aurora (ficticia, «Demo» siempre visible), qué ve el interesado y WhatsApp, **sin precio**.
+  Guía: `docs/tour-360.md`; lo que falta decidir: `docs/decisiones-abiertas.md`.
+- La casa sale de `lib/tour360/house.ts` (datos compartidos por la escena y el plano) y se dibuja con WebGL2 propio
+  (`components/tour360/engine.ts`), cargado solo al tocar «Entrar a la casa». Si cambia la casa o el motor, se vuelve a renderizar
+  la portada: `node scripts/tour360-poster.mjs`.
+
 ## La experiencia (lote 3.5)
 
 - `components/experience/`: `Experience` (escenario), `Entry` («¿Cómo la querés ver?»: «Ver con guía» / «Ver por mi cuenta»,

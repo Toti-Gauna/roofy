@@ -1,0 +1,136 @@
+/*
+ * The 360 tour page (app/[locale]/tour-360/page.tsx): the top row, the opening with the viewer, the property sheet,
+ * «what buyers see» (the home's ledger, offer.css) and the way to ask for it. Mobile-first, 16 px gutter.
+ */
+.tp-top {
+  display: flex;
+  align-items: center;
+  min-height: var(--header-h);
+}
+.tp-top > * {
+  flex: 1;
+}
+
+.tp-hero {
+  position: relative;
+  isolation: isolate;
+  padding-block: 24px 64px;
+}
+.tp-light {
+  position: absolute;
+  inset: -80px 0 auto;
+  height: 40rem;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(36rem 24rem at 15% 10%, rgb(245 185 66 / 0.1), transparent 70%);
+}
+.tp-index {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tp-index .readout {
+  color: var(--accent);
+}
+.tp-title {
+  max-width: 16ch;
+  margin-top: 16px;
+  font-size: clamp(2.5rem, 9vw, 5rem);
+}
+.tp-h2 {
+  max-width: 16ch;
+  margin-top: 16px;
+  font-size: clamp(2.25rem, 7vw, 3.75rem);
+}
+.tp-lead {
+  max-width: 38rem;
+  margin-top: 18px;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--fg-muted);
+}
+.tp-viewer {
+  margin-top: 32px;
+}
+
+/* The fictitious property's sheet, under the viewer. */
+.tp-sheet {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.tp-sheet-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.tp-sheet-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tp-sheet-facts li {
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  color: var(--fg);
+}
+.tp-sheet-note {
+  max-width: 44rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+@media (min-width: 1024px) {
+  .tp-hero {
+    padding-block: 40px 96px;
+  }
+  .tp-sheet {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 32px;
+  }
+  .tp-sheet-note {
+    grid-column: 1 / -1;
+  }
+}
+
+.tp-gets {
+  padding-block: 72px 80px;
+  border-top: 1px solid var(--line);
+  background: var(--night);
+}
+.tp-gets-grid {
+  display: grid;
+  gap: 40px;
+}
+@media (min-width: 1024px) {
+  .tp-gets {
+    padding-block: 112px;
+  }
+  .tp-gets-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(3rem, 6vw, 6rem);
+    align-items: start;
+  }
+}
+
+.tp-cta {
+  padding-block: 80px 96px;
+}
+.tp-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+.tp-cta-note {
+  margin-top: 20px;
+}
