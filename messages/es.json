@@ -160,7 +160,8 @@
     "footer": {
       "label": "Pie de página",
       "note": "Sitio de prueba de Eclipse. Todavía no está en los buscadores."
-    }
+    },
+    "tour360Link": "Ver el tour 360 de una casa"
   },
   "languages": {
     "label": "Idioma",
@@ -1364,5 +1365,123 @@
   "autoTour": {
     "resume": "Seguir con el tour automático",
     "stop": "Terminar el tour"
+  },
+  "tour360Meta": {
+    "title": "Tour 360 de una casa · Eclipse para inmobiliarias",
+    "description": "Recorré Casa Aurora, una casa ficticia, como si estuvieras adentro. Así se ve un tour 360 para mostrar propiedades."
+  },
+  "tour360": {
+    "skip": "Ir al contenido",
+    "toSite": "Ir al sitio",
+    "section": "Tour 360",
+    "title": "Que la <em>recorran</em> antes de visitarla.",
+    "lead": "Con un tour 360, el interesado entra a la propiedad desde el celular: mira cada ambiente, pasa de uno a otro y entiende el plano. A la visita llega el que ya está convencido.",
+    "demoBadge": "Demo",
+    "demoNote": "Casa Aurora es una casa ficticia, recreada en 3D para esta demo. En una propiedad real, el tour se arma con fotos 360 de cada ambiente.",
+    "viewer": {
+      "label": "Tour 360 de Casa Aurora",
+      "enter": "Entrar a la casa",
+      "loading": "Preparando la casa…",
+      "coverNote": "Cinco ambientes, el patio y la pileta. Mirá para todos lados y pasá de uno a otro.",
+      "unsupported": "Este navegador no puede mostrar la vista 3D. Igual podés ver el plano de la casa.",
+      "lost": "La vista se cerró. Entrá de nuevo para seguir el recorrido.",
+      "hint": "Arrastrá para mirar · Tocá los círculos para pasar de ambiente",
+      "hintKeys": "Teclado: flechas para girar, + y − para acercar",
+      "rooms": "Ambientes",
+      "left": "Girar a la izquierda",
+      "right": "Girar a la derecha",
+      "zoomIn": "Acercar",
+      "zoomOut": "Alejar",
+      "auto": "Girar sola",
+      "fullscreen": "Pantalla completa",
+      "exitFullscreen": "Salir de pantalla completa",
+      "plan": "Ver el plano",
+      "close": "Cerrar el detalle",
+      "goTo": "Ir a {room}",
+      "arrived": "Estás en {room}.",
+      "canvas": "Vista 360 de {room}. Arrastrá o usá las flechas para mirar alrededor.",
+      "open": "Ver detalle: {title}"
+    },
+    "rooms": {
+      "living": "Living",
+      "cocina": "Cocina y comedor",
+      "dormitorio": "Dormitorio",
+      "bano": "Baño",
+      "patio": "Patio y pileta"
+    },
+    "info": {
+      "ventanal": {
+        "title": "Ventanal al patio",
+        "text": "4,5 m de vidrio corredizo: el living se abre entero al deck."
+      },
+      "piso": {
+        "title": "Piso de roble",
+        "text": "Tablas de madera natural en el living y el dormitorio."
+      },
+      "isla": {
+        "title": "Isla de cocina",
+        "text": "Mesada de piedra que baja a los lados, con guardado abajo."
+      },
+      "placard": {
+        "title": "Placard a medida",
+        "text": "3,5 m de pared a pared, hasta el techo."
+      },
+      "ducha": {
+        "title": "Ducha con mampara",
+        "text": "Piso a nivel, mampara de vidrio y ventana alta."
+      },
+      "pileta": {
+        "title": "Pileta",
+        "text": "6 × 3,2 m, con solárium y deck de madera junto a la casa."
+      }
+    },
+    "sheet": {
+      "label": "Ficha de la propiedad",
+      "name": "Casa Aurora",
+      "covered": "96 m² cubiertos",
+      "bedrooms": "1 dormitorio",
+      "baths": "1 baño",
+      "pool": "Pileta y deck",
+      "orientation": "Living al norte"
+    },
+    "gets": {
+      "section": "Qué ve el interesado",
+      "title": "Toda la casa, <em>desde el celular</em>.",
+      "lead": "Lo mismo que acabás de recorrer, con la propiedad que quieras mostrar.",
+      "items": {
+        "rooms": {
+          "name": "Cada ambiente en 360",
+          "text": "Mira para todos lados con el dedo o el mouse, y se acerca a lo que le interesa."
+        },
+        "walk": {
+          "name": "De un ambiente al otro",
+          "text": "Un círculo en cada puerta: se camina la casa en el orden que la recorrería en persona."
+        },
+        "plan": {
+          "name": "El plano, con dónde está parado",
+          "text": "Entiende la distribución sin preguntar, y salta a cualquier ambiente desde la lista."
+        },
+        "details": {
+          "name": "Detalles donde importan",
+          "text": "Medidas, materiales y orientación en el lugar justo, lo que una foto no cuenta."
+        },
+        "phone": {
+          "name": "Hecho para el celular",
+          "text": "Se usa con una mano, en pantalla completa, y no pide instalar nada."
+        },
+        "link": {
+          "name": "Un enlace para compartir",
+          "text": "Para mandarlo por WhatsApp o sumarlo a la ficha de la propiedad."
+        }
+      }
+    },
+    "cta": {
+      "title": "¿Querés tours así para <em>tus propiedades</em>?",
+      "text": "Escribinos y te contamos cómo se arma, cuánto tarda y qué hace falta de cada propiedad.",
+      "whatsapp": "Escribir por WhatsApp",
+      "message": "Hola, vi el tour 360 de demo de Eclipse para inmobiliarias y quiero tours así para mis propiedades.",
+      "note": "El tour 360 todavía no tiene precio publicado: te lo pasamos por WhatsApp.",
+      "demo": "Ver la demo del sistema"
+    }
   }
 }

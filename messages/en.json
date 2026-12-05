@@ -160,7 +160,8 @@
     "footer": {
       "label": "Footer",
       "note": "Eclipse test site. Not listed in search engines yet."
-    }
+    },
+    "tour360Link": "See the 360 tour of a house"
   },
   "languages": {
     "label": "Language",
@@ -1364,5 +1365,123 @@
   "autoTour": {
     "resume": "Continue the automatic tour",
     "stop": "End the tour"
+  },
+  "tour360Meta": {
+    "title": "360 tour of a house · Eclipse for real estate",
+    "description": "Walk through Casa Aurora, a fictional house, as if you were inside. This is what a 360 tour looks like for showing a property."
+  },
+  "tour360": {
+    "skip": "Skip to content",
+    "toSite": "Go to the site",
+    "section": "360 tour",
+    "title": "Let them <em>walk through</em> before they visit.",
+    "lead": "With a 360 tour, buyers step into the property from their phone: they look around each room, move from one to the next and get the floor plan. The ones who book a visit are already convinced.",
+    "demoBadge": "Demo",
+    "demoNote": "Casa Aurora is a fictional house, rebuilt in 3D for this demo. For a real property, the tour is made from 360 photos of each room.",
+    "viewer": {
+      "label": "360 tour of Casa Aurora",
+      "enter": "Step inside",
+      "loading": "Getting the house ready…",
+      "coverNote": "Five rooms, the patio and the pool. Look around and move from one to the next.",
+      "unsupported": "This browser can’t show the 3D view. You can still see the floor plan.",
+      "lost": "The view closed. Step inside again to keep going.",
+      "hint": "Drag to look around · Tap the circles to change rooms",
+      "hintKeys": "Keyboard: arrows to turn, + and − to zoom",
+      "rooms": "Rooms",
+      "left": "Turn left",
+      "right": "Turn right",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "auto": "Turn on its own",
+      "fullscreen": "Full screen",
+      "exitFullscreen": "Exit full screen",
+      "plan": "Show the floor plan",
+      "close": "Close the detail",
+      "goTo": "Go to {room}",
+      "arrived": "You’re in: {room}.",
+      "canvas": "360 view: {room}. Drag or use the arrow keys to look around.",
+      "open": "See detail: {title}"
+    },
+    "rooms": {
+      "living": "Living room",
+      "cocina": "Kitchen and dining",
+      "dormitorio": "Bedroom",
+      "bano": "Bathroom",
+      "patio": "Patio and pool"
+    },
+    "info": {
+      "ventanal": {
+        "title": "Window to the patio",
+        "text": "4.5 m of sliding glass: the living room opens fully onto the deck."
+      },
+      "piso": {
+        "title": "Oak floors",
+        "text": "Natural wood boards in the living room and the bedroom."
+      },
+      "isla": {
+        "title": "Kitchen island",
+        "text": "Stone top that runs down the sides, with storage underneath."
+      },
+      "placard": {
+        "title": "Built-in closet",
+        "text": "3.5 m wall to wall, up to the ceiling."
+      },
+      "ducha": {
+        "title": "Walk-in shower",
+        "text": "Level floor, glass screen and a high window."
+      },
+      "pileta": {
+        "title": "Pool",
+        "text": "6 × 3.2 m, with a sun deck and a wooden deck by the house."
+      }
+    },
+    "sheet": {
+      "label": "Property details",
+      "name": "Casa Aurora",
+      "covered": "96 m² indoors",
+      "bedrooms": "1 bedroom",
+      "baths": "1 bathroom",
+      "pool": "Pool and deck",
+      "orientation": "Sunny, north-facing living room"
+    },
+    "gets": {
+      "section": "What buyers see",
+      "title": "The whole house, <em>on their phone</em>.",
+      "lead": "What you just walked through, with any property you want to show.",
+      "items": {
+        "rooms": {
+          "name": "Every room in 360",
+          "text": "They look around with a finger or the mouse, and zoom in on what matters to them."
+        },
+        "walk": {
+          "name": "From one room to the next",
+          "text": "A circle on every door: they walk the house in the order they would in person."
+        },
+        "plan": {
+          "name": "The floor plan, with where they stand",
+          "text": "They get the layout without asking, and jump to any room from the list."
+        },
+        "details": {
+          "name": "Details where they matter",
+          "text": "Sizes, materials and orientation in the right spot: what a photo can’t tell."
+        },
+        "phone": {
+          "name": "Made for phones",
+          "text": "One hand, full screen, nothing to install."
+        },
+        "link": {
+          "name": "One link to share",
+          "text": "Send it on WhatsApp or add it to the property’s listing."
+        }
+      }
+    },
+    "cta": {
+      "title": "Want tours like this for <em>your listings</em>?",
+      "text": "Message us and we’ll tell you how it’s made, how long it takes and what we need from each property.",
+      "whatsapp": "Message us on WhatsApp",
+      "message": "Hi, I saw the 360 tour demo from Eclipse for real estate and I want tours like this for my listings.",
+      "note": "The 360 tour has no published price yet: we’ll send it to you on WhatsApp.",
+      "demo": "See the system demo"
+    }
   }
 }
