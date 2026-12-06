@@ -78,8 +78,11 @@ Eclipse-Web**: si algo no está acá, manda su `CLAUDE.md`.
   ficticios, con «Demo»; nada se envía. Guía: `docs/portal.md`.
 - Casas en `lib/homes/houses/` (datos compartidos por el 3D y el plano), avisos en `lib/homes/listings.ts`, visor y motor WebGL2
   propio en `components/homes/` (cargado solo al tocar «Entrar a la casa»), páginas en `components/portal/`.
-- Si cambia una casa, la escena o el motor, se vuelven a renderizar las imágenes y la portada del tour:
-  `node scripts/homes-stills.mjs`.
+- Si cambia una casa, la escena o el motor, se vuelven a renderizar las imágenes, sus placeholders (`lib/homes/stills.json`) y la
+  portada del tour: `node scripts/homes-stills.mjs`. El portal usa el look `portal` del motor; el tour 360, `classic`. Fotos del
+  portal siempre con `Still` (`srcset` + placeholder).
+- Plan de la fase P (olas por modelo): `docs/plan-portal-premium.md`. Dirección de arte y tokens de movimiento:
+  `docs/portal-arte.md`; las secciones entran con `Enter` (`components/portal/Enter.tsx`). Rendimiento: `node scripts/portal-perf.mjs`.
 - **Estética propia, clara («Marfil y bosque», 06/12/2026):** marfil, tinta, verde bosque como único acento sólido (en el
   portal reemplaza al ámbar), bronce para detalles, terracota solo para lo que está en vivo; Instrument Serif en títulos. Clases
   `pp-*` en `components/portal/portal.css`. La home, la demo y `/tour-360/` siguen con la estética de Eclipse.

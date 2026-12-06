@@ -5,7 +5,9 @@ import { notFound } from 'next/navigation';
 import { ArrowRight, Gavel, MapPin, MessageCircle } from 'lucide-react';
 import { routing, localeTags, type Locale } from '@/i18n/routing';
 import { PortalLink } from '@/components/SiteNav';
-import { factList, photoUrl } from '@/components/portal/data';
+import { factList, still } from '@/components/portal/data';
+import { Still } from '@/components/portal/Still';
+import { Enter } from '@/components/portal/Enter';
 import { FACT_ICON } from '@/components/portal/icons';
 import { PortalFooter, PortalHeader } from '@/components/portal/PortalChrome';
 import { portalTexts } from '@/components/portal/texts';
@@ -80,16 +82,15 @@ export default async function AuctionsPage({ params }: { params: Promise<{ local
           </div>
         </section>
 
-        <section aria-label={t('auctions.label')} className="container-x pp-lots">
+        <Enter as="section" aria-label={t('auctions.label')} className="container-x pp-lots">
           <ul>
             {auctions.map((x) => {
               const a = x.auction!;
               const name = t(`listings.${x.id}.name`);
               const money = (n: number) => formatMoney({ currency: a.currency, amount: n }, l);
               return (
-                <li key={x.id} className="pp-lot-row">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- static export: pre-sized WebP renders */}
-                  <img src={photoUrl(x.id, x.shots[0])} alt={t('card.photoAlt', { name })} width={1280} height={800} loading="lazy" decoding="async" />
+                <li key={x.id} className="pp-lot-row" data-pp-item="rise">
+                  <Still set={still(`${x.id}/${x.shots[0]}`)} alt={t('card.photoAlt', { name })} sizes="(min-width: 900px) 600px, 100vw" />
                   <div className="pp-lot-row-body">
                     <p className="pp-tags">
                       <span className="pp-pill" data-op="subasta">
@@ -134,10 +135,10 @@ export default async function AuctionsPage({ params }: { params: Promise<{ local
               );
             })}
           </ul>
-        </section>
+        </Enter>
 
-        <section id="inmobiliarias" className="pp-agencies container-x" aria-labelledby="pp-agencies-title">
-          <div className="pp-agencies-card">
+        <Enter as="section" id="inmobiliarias" className="pp-agencies container-x" aria-labelledby="pp-agencies-title">
+          <div className="pp-agencies-card" data-pp-item="rise">
             <div>
               <h2 id="pp-agencies-title" className="pp-h2 pp-h2-xl">
                 {t.rich('agencies.title', { em })}
@@ -151,7 +152,7 @@ export default async function AuctionsPage({ params }: { params: Promise<{ local
               </a>
             </div>
           </div>
-        </section>
+        </Enter>
       </main>
 
       <PortalFooter locale={l} text={footer} />

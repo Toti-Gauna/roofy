@@ -5,9 +5,11 @@ import { List, Map as MapIcon, Search, X } from 'lucide-react';
 import type { Must } from '@/lib/homes/concierge';
 import type { Operation, PropertyType } from '@/lib/homes/listings';
 import { CityMap } from './CityMap';
-import type { CardData, CardText } from './data';
+import type { CardData, CardText, StillSet } from './data';
+import { Still } from './Still';
 import { EVERY_ICON } from './icons';
 import { ListingCard } from './ListingCard';
+import { useSectionEntry } from './Enter';
 
 export interface SearchText {
   hero: {
@@ -94,7 +96,7 @@ export function PortalSearch({
   cardText: CardText;
   text: SearchText;
   barrios: { x: number; y: number; name: string }[];
-  heroImage: string;
+  heroImage: StillSet;
   heroAlt: string;
   heroCopy: React.ReactNode;
 }) {
@@ -104,6 +106,7 @@ export function PortalSearch({
   const [view, setView] = useState<'list' | 'map'>('list');
   const [hover, setHover] = useState<string | null>(null);
   const resultsRef = useRef<HTMLElement>(null);
+  useSectionEntry(resultsRef);
 
   const toResults = useCallback(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -175,8 +178,7 @@ export function PortalSearch({
     <>
       <section className="pp-hero container-x" aria-labelledby="pp-hero-title">
         <div className="pp-hero-frame">
-          {/* eslint-disable-next-line @next/next/no-img-element -- static export: a pre-sized WebP render */}
-          <img src={heroImage} alt={heroAlt} width={2400} height={1200} className="pp-hero-img" fetchPriority="high" decoding="async" />
+          <Still set={heroImage} alt={heroAlt} sizes="(min-width: 1240px) 1176px, calc(100vw - 32px)" className="pp-hero-img" priority />
           <div className="pp-hero-shade" aria-hidden />
           <div className="pp-hero-copy">{heroCopy}</div>
         </div>
@@ -247,7 +249,7 @@ export function PortalSearch({
       </section>
 
       <section ref={resultsRef} id="resultados" className="pp-results container-x" aria-labelledby="pp-results-title" data-view={view}>
-        <div className="pp-results-head">
+        <div className="pp-results-head" data-pp-item="rise">
           <div>
             <h2 id="pp-results-title" className="pp-h2">
               {text.results.title}
@@ -302,7 +304,7 @@ export function PortalSearch({
             {shown.length ? (
               <ul className="pp-grid">
                 {shown.map((c) => (
-                  <li key={c.id}>
+                  <li key={c.id} data-pp-item="rise">
                     <ListingCard card={c} text={cardText} active={hover === c.id} onFocusCard={setHover} />
                   </li>
                 ))}

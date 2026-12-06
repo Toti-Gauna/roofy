@@ -331,7 +331,7 @@ y documenta. Ninguna ola espera a una posterior.
 
 | Ola | Estado |
 |---|---|
-| Ola 1 (Opus 5.5 · xhigh) | Pendiente de aprobación |
+| Ola 1 (Opus 5.5 · xhigh) | En curso: tramo A (P0.1–P0.3) hecho el 06/12/2026; siguen B–F |
 | Ola 2 (Sonnet 5.5 · high) | Pendiente |
 | Ola 3 (Haiku 5.5 · medium) | Pendiente |
 | Ola opcional (P6.1) | Sin aprobar |

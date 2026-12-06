@@ -10,7 +10,9 @@ import { PlanView } from '@/components/homes/PlanView';
 import { decimal, roomName, viewerText } from '@/components/homes/viewerText';
 import { AuctionRoom } from '@/components/portal/AuctionRoom';
 import { CityMap } from '@/components/portal/CityMap';
-import { cardData, cardText, factList, photoUrl, priceTexts } from '@/components/portal/data';
+import { Enter } from '@/components/portal/Enter';
+import { CountUp } from '@/components/motion/CountUp';
+import { cardData, cardText, factList, photoUrl, priceTexts, still } from '@/components/portal/data';
 import { FACT_ICON, FEATURE_ICON } from '@/components/portal/icons';
 import { ListingCard } from '@/components/portal/ListingCard';
 import { ListingGallery } from '@/components/portal/ListingGallery';
@@ -74,6 +76,8 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
   const a = listing.auction;
   const href = (x: string) => `${BASE_PATH}/${l}/propiedades/${x}/`;
   const others = LISTINGS.filter((x) => x.id !== id).map((x) => cardData(t, x, l, href(x.id)));
+  // «{m} m²» split around the number, so the area can count up with the words of the page's language.
+  const areaAround = th('plan.area', { m: '\u0000' }).split('\u0000') as [string, string];
   const rooms = home.rooms.filter((r) => (r.interior || r.covered || r.kind === 'balcon' || r.kind === 'patio') && roomArea(r) < 60);
 
   return (
@@ -101,7 +105,7 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
         </nav>
 
         <ListingGallery
-          shots={listing.shots.map((s) => ({ src: photoUrl(id, s), alt: t(`listing.shots.${s}`) }))}
+          shots={listing.shots.map((s) => ({ set: still(`${id}/${s}`), alt: t(`listing.shots.${s}`) }))}
           demo={t('demoBadge')}
           text={{ label: t('listing.gallery'), tour: t('listing.openTour'), model: t('listing.openModel'), walk: t('listing.openWalk') }}
         />
@@ -144,7 +148,7 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
               </ul>
             </section>
 
-            <section aria-labelledby="pp-desc" className="pp-section">
+            <Enter as="section" aria-labelledby="pp-desc" className="pp-section">
               <h2 id="pp-desc" className="pp-h3">
                 {t('listing.description')}
               </h2>
@@ -154,7 +158,7 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
                 {listing.features.map((f) => {
                   const Icon = FEATURE_ICON[f] ?? Check;
                   return (
-                    <li key={f}>
+                    <li key={f} data-pp-item="rise">
                       <span className="pp-icon pp-icon-sm">
                         <Icon aria-hidden size={16} />
                       </span>
@@ -163,7 +167,7 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
                   );
                 })}
               </ul>
-            </section>
+            </Enter>
           </div>
 
           <aside className="pp-aside" aria-label={t('listing.sticky')}>
@@ -204,23 +208,23 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
           </aside>
         </div>
 
-        <section id="recorrido" aria-labelledby="pp-stage-title" className="pp-stage theme-dark">
-          <div className="pp-stage-head">
+        <Enter as="section" id="recorrido" aria-labelledby="pp-stage-title" className="pp-stage theme-dark">
+          <div className="pp-stage-head" data-pp-item="rise">
             <p className="pp-kicker pp-kicker-light">{t('listing.viewerLabel')}</p>
             <h2 id="pp-stage-title" className="pp-h2 pp-h2-xl">
               {t.rich('listing.viewerTitle', { em })}
             </h2>
             <p className="pp-lead">{t('listing.viewerLead')}</p>
           </div>
-          <HomeViewer homeId={id} text={viewer} posterUrl={photoUrl(id, listing.shots[0])} modes={['tour', 'model', 'walk']} locale={l} primary={!a} />
-        </section>
+          <HomeViewer homeId={id} text={viewer} posterUrl={photoUrl(id, listing.shots[0])} modes={['tour', 'model', 'walk']} locale={l} primary={!a} look="portal" />
+        </Enter>
 
-        <section aria-labelledby="pp-plan" className="pp-section pp-plan">
+        <Enter as="section" aria-labelledby="pp-plan" className="pp-section pp-plan">
           <h2 id="pp-plan" className="pp-h3">
             {t('listing.plan')}
           </h2>
           <div className="pp-plan-grid">
-            <div className="pp-plan-paper">
+            <div className="pp-plan-paper" data-pp-item="open">
               <PlanView
                 home={home}
                 variant="full"
@@ -243,10 +247,12 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
                   {rooms.map((r) => {
                     const [w, d] = innerSize(r);
                     return (
-                      <tr key={r.id}>
+                      <tr key={r.id} data-pp-item="rise">
                         <th scope="row">{roomName(th, r)}</th>
                         <td>{th('plan.size', { w: decimal(l, w), d: decimal(l, d) })}</td>
-                        <td>{th('plan.area', { m: decimal(l, roomArea(r)) })}</td>
+                        <td>
+                          <CountUp value={roomArea(r)} decimals={1} duration={1.2} locale={l} prefix={areaAround[0]} suffix={areaAround[1]} />
+                        </td>
                       </tr>
                     );
                   })}
@@ -255,7 +261,7 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
               <p className="pp-note">{t('listing.planNote')}</p>
             </div>
           </div>
-        </section>
+        </Enter>
 
         <section aria-labelledby="pp-where" className="pp-section">
           <h2 id="pp-where" className="pp-h3">
@@ -274,7 +280,7 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
           />
         </section>
 
-        <section aria-labelledby="pp-similar" className="pp-section">
+        <Enter as="section" aria-labelledby="pp-similar" className="pp-section">
           <div className="pp-section-head">
             <h2 id="pp-similar" className="pp-h3">
               {t('listing.similar')}
@@ -286,12 +292,12 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
           </div>
           <ul className="pp-grid pp-grid-3">
             {others.map((c) => (
-              <li key={c.id}>
+              <li key={c.id} data-pp-item="rise">
                 <ListingCard card={c} text={cardText(t)} sizes="sm" />
               </li>
             ))}
           </ul>
-        </section>
+        </Enter>
       </main>
 
       <PortalFooter locale={l} text={footer} />

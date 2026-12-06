@@ -5,7 +5,9 @@ import { notFound } from 'next/navigation';
 import { ArrowRight, Gavel, MessageCircle } from 'lucide-react';
 import { routing, localeTags, type Locale } from '@/i18n/routing';
 import { DemoLink, PortalLink, Tour360Link } from '@/components/SiteNav';
-import { cardData, cardText, photoUrl } from '@/components/portal/data';
+import { cardData, cardText, still } from '@/components/portal/data';
+import { Still } from '@/components/portal/Still';
+import { Enter } from '@/components/portal/Enter';
 import { Finder } from '@/components/portal/Finder';
 import { EVERY_ICON } from '@/components/portal/icons';
 import { PortalFooter, PortalHeader } from '@/components/portal/PortalChrome';
@@ -67,7 +69,7 @@ export default async function PortalPage({ params }: { params: Promise<{ locale:
           cardText={cardText(t)}
           text={search()}
           barrios={barrios}
-          heroImage={`${BASE_PATH}/propiedades/hero.webp`}
+          heroImage={still('hero')}
           heroAlt={t('hero.photo')}
           heroCopy={
             <>
@@ -83,22 +85,28 @@ export default async function PortalPage({ params }: { params: Promise<{ locale:
           }
         />
 
-        <section id="buscador" className="pp-finder" aria-labelledby="pp-finder-title">
+        <Enter as="section" id="buscador" className="pp-finder" aria-labelledby="pp-finder-title">
           <div className="pp-finder-in container-x">
             <div className="pp-finder-copy">
-              <p className="pp-kicker">{t('finder.label')}</p>
-              <h2 id="pp-finder-title" className="pp-h2 pp-h2-xl">
+              <p className="pp-kicker" data-pp-item="rise">
+                {t('finder.label')}
+              </p>
+              <h2 id="pp-finder-title" className="pp-h2 pp-h2-xl" data-pp-item="rise">
                 {t.rich('finder.title', { em })}
               </h2>
-              <p className="pp-lead">{t('finder.lead')}</p>
+              <p className="pp-lead" data-pp-item="rise">
+                {t('finder.lead')}
+              </p>
             </div>
-            <Finder listings={LISTINGS} cards={cards} text={finder()} examples={[t('finder.ex1'), t('finder.ex2'), t('finder.ex3')]} />
+            <div data-pp-item="rise">
+              <Finder listings={LISTINGS} cards={cards} text={finder()} examples={[t('finder.ex1'), t('finder.ex2'), t('finder.ex3')]} />
+            </div>
           </div>
-        </section>
+        </Enter>
 
-        <section className="pp-band" aria-labelledby="pp-band-title">
+        <Enter as="section" className="pp-band" aria-labelledby="pp-band-title">
           <div className="pp-band-in container-x">
-            <div className="pp-band-copy">
+            <div className="pp-band-copy" data-pp-item="rise">
               <p className="pp-kicker pp-kicker-light">
                 <Gavel aria-hidden size={16} />
                 {t('band.label')}
@@ -114,10 +122,9 @@ export default async function PortalPage({ params }: { params: Promise<{ locale:
             </div>
             <ul className="pp-band-list">
               {auctions.map((c) => (
-                <li key={c.id}>
+                <li key={c.id} data-pp-item="rise">
                   <a href={`${c.href}#subasta`} className="pp-lot">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- static export: pre-sized WebP renders */}
-                    <img src={c.photo} alt="" width={1280} height={800} loading="lazy" decoding="async" />
+                    <Still set={c.photo} alt="" sizes="(min-width: 1000px) 340px, 100vw" />
                     <span className="pp-lot-live">
                       <span aria-hidden className="pp-dot pp-dot-live" />
                       {t('band.live')}
@@ -139,23 +146,24 @@ export default async function PortalPage({ params }: { params: Promise<{ locale:
               ))}
             </ul>
           </div>
-        </section>
+        </Enter>
 
-        <section className="pp-every container-x" aria-labelledby="pp-every-title">
-          <div className="pp-every-media">
-            {/* eslint-disable-next-line @next/next/no-img-element -- static export: a pre-sized WebP render */}
-            <img src={photoUrl('alamos', 'maqueta')} alt={t('every.image')} width={1280} height={800} loading="lazy" decoding="async" />
+        <Enter as="section" className="pp-every container-x" aria-labelledby="pp-every-title">
+          <div className="pp-every-media" data-pp-item="open">
+            <Still set={still('alamos/maqueta')} alt={t('every.image')} sizes="(min-width: 1000px) 640px, 100vw" />
           </div>
           <div className="pp-every-copy">
-            <p className="pp-kicker">{t('every.label')}</p>
-            <h2 id="pp-every-title" className="pp-h2 pp-h2-xl">
+            <p className="pp-kicker" data-pp-item="rise">
+              {t('every.label')}
+            </p>
+            <h2 id="pp-every-title" className="pp-h2 pp-h2-xl" data-pp-item="rise">
               {t.rich('every.title', { em })}
             </h2>
             <ul className="pp-every-list">
               {(Object.keys(EVERY_ICON) as (keyof typeof EVERY_ICON)[]).map((k) => {
                 const Icon = EVERY_ICON[k];
                 return (
-                  <li key={k}>
+                  <li key={k} data-pp-item="rise">
                     <span className="pp-icon">
                       <Icon aria-hidden size={20} />
                     </span>
@@ -168,10 +176,10 @@ export default async function PortalPage({ params }: { params: Promise<{ locale:
               })}
             </ul>
           </div>
-        </section>
+        </Enter>
 
-        <section id="inmobiliarias" className="pp-agencies container-x" aria-labelledby="pp-agencies-title">
-          <div className="pp-agencies-card">
+        <Enter as="section" id="inmobiliarias" className="pp-agencies container-x" aria-labelledby="pp-agencies-title">
+          <div className="pp-agencies-card" data-pp-item="rise">
             <div>
               <h2 id="pp-agencies-title" className="pp-h2 pp-h2-xl">
                 {t.rich('agencies.title', { em })}
@@ -191,7 +199,7 @@ export default async function PortalPage({ params }: { params: Promise<{ locale:
               </Tour360Link>
             </div>
           </div>
-        </section>
+        </Enter>
       </main>
 
       <PortalFooter locale={l} text={footer} />

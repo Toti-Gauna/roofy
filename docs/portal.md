@@ -19,8 +19,11 @@ clara**, aparte del sitio oscuro de Eclipse (la home, la demo de Lumen y `/tour-
 - Títulos en Instrument Serif (cursiva en verde o arena para la palabra que importa), el resto en Geist.
 - Todo en `components/portal/portal.css`, con clases `pp-*` dentro de `.pp` (que redefine `--fg`, `--accent`, `--focus`… en claro).
   La sala de subasta usa `auc-*`. El visor 3D no cambia: va sobre un bloque oscuro (`.pp-stage`) con sus botones en marfil.
-- Portada: `public/propiedades/hero.webp` (Los Álamos desde el jardín, 2400 × 1200, con un etalonado más cálido y menos saturado),
-  sale de `node scripts/homes-stills.mjs hero`.
+- Portada: `public/propiedades/hero.webp` (Los Álamos desde el jardín, 2400 × 1200, con copias de 800 y 1400), sale de
+  `node scripts/homes-stills.mjs hero`.
+- Dirección de arte (tokens de movimiento, sombras, radios, capas, storyboard de la portada): `docs/portal-arte.md`. Las
+  secciones entran una vez con `Enter` / `useSectionEntry` (`components/portal/Enter.tsx`) y `data-pp-item` (`rise`, `open`,
+  `draw`, `drop`); la portada entra solo con CSS desde el primer cuadro y el título nunca se mueve.
 
 ## Páginas
 
@@ -74,7 +77,12 @@ La galería del aviso cambia el modo con el evento `VIEWER_MODE_EVENT`.
 
 ## Imágenes
 
-`public/propiedades/<id>/<toma>.webp` (1280 × 800) y la portada del tour (`public/tour-360/poster.webp`) salen del mismo motor:
+`public/propiedades/<id>/<toma>.webp` (1280 × 800, más una copia de 640) y la portada del tour (`public/tour-360/poster.webp`)
+salen del mismo motor. Las del portal usan el look `portal` del motor (`createEngine(canvas, home, 'portal')`: sol más bajo y
+cálido, verdes salvia, cielo de la paleta); el visor del aviso también (`HomeViewer look="portal"`). El tour 360 y su portada
+siguen con `classic`. El script también escribe los placeholders borrosos (24 px, en `lib/homes/stills.json`); cada foto del
+portal se dibuja con `Still` (`components/portal/Still.tsx`: `srcset`, `sizes` y el placeholder de fondo) a partir de
+`still('<id>/<toma>')` o `still('hero')` (`components/portal/data.ts`).
 
 ```
 node scripts/homes-stills.mjs           # todas
