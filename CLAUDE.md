@@ -80,7 +80,12 @@ Eclipse-Web**: si algo no está acá, manda su `CLAUDE.md`.
   propio en `components/homes/` (cargado solo al tocar «Entrar a la casa»), páginas en `components/portal/`.
 - Si cambia una casa, la escena o el motor, se vuelven a renderizar las imágenes y la portada del tour:
   `node scripts/homes-stills.mjs`.
-- Un solo ámbar: con una subasta al lado, el visor va con `primary={false}`.
+- **Estética propia, clara («Marfil y bosque», 06/12/2026):** marfil, tinta, verde bosque como único acento sólido (en el
+  portal reemplaza al ámbar), bronce para detalles, terracota solo para lo que está en vivo; Instrument Serif en títulos. Clases
+  `pp-*` en `components/portal/portal.css`. La home, la demo y `/tour-360/` siguen con la estética de Eclipse.
+- **Buscador que conversa** (`Finder.tsx` + `lib/homes/concierge.ts`): guiado, guion fijo, listas de palabras de
+  `portal.finder.words`, sin «IA». Mapa ilustrado de una ciudad ficticia (`CityMap.tsx`, `map` de cada aviso en 1000 × 640).
+- Un solo acento: con una subasta al lado, el visor va con `primary={false}`.
 
 ## La experiencia (lote 3.5)
 

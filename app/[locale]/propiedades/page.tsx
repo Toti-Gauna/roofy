@@ -1,29 +1,22 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { ArrowRight, Box, Gavel, LayoutGrid, MessageCircle, Route, View } from 'lucide-react';
+import { ArrowRight, Gavel, MessageCircle } from 'lucide-react';
 import { routing, localeTags, type Locale } from '@/i18n/routing';
-import { BackToEclipse, DemoLink, PortalLink, SiteNav, Tour360Link } from '@/components/SiteNav';
-import { Browser, type BrowserText } from '@/components/portal/Browser';
-import { PortalBar } from '@/components/portal/PortalBar';
-import { cardData } from '@/components/portal/data';
+import { DemoLink, PortalLink, Tour360Link } from '@/components/SiteNav';
+import { cardData, cardText, photoUrl } from '@/components/portal/data';
+import { Finder } from '@/components/portal/Finder';
+import { EVERY_ICON } from '@/components/portal/icons';
+import { PortalFooter, PortalHeader } from '@/components/portal/PortalChrome';
+import { PortalSearch } from '@/components/portal/PortalSearch';
+import { portalTexts } from '@/components/portal/texts';
 import { absoluteUrl, BASE_PATH } from '@/lib/env';
 import { LISTINGS } from '@/lib/homes/listings';
 import { whatsappUrl } from '@/lib/whatsapp';
-import '@/components/site/site.css';
-import '@/components/site/offer.css';
-import '@/components/tour360/page.css';
-import '@/components/homes/viewer.css';
 import '@/components/portal/portal.css';
 
-const WHY = [
-  ['tour', View],
-  ['model', Box],
-  ['plan', LayoutGrid],
-  ['walk', Route],
-  ['auction', Gavel],
-] as const;
+export const viewport: Viewport = { themeColor: '#F7F4EE', colorScheme: 'light' };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -41,159 +34,167 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
+/** Where each neighborhood's name goes on the illustrated map, next to its listing's pin. */
+const BARRIO_LABEL: Record<string, [number, number]> = { aurora: [300, 572], mirador: [610, 244], limonero: [470, 300], alamos: [228, 292] };
+
 /**
- * The demo property portal (`/<locale>/propiedades/`): four fictitious listings («Demo»), each with a 360° tour, a 3D
- * model, the full floor plan and a walkthrough drawn on the plan, and live auctions (simulated). It shows agencies what
- * Eclipse can build; the only real action is WhatsApp. Guide: docs/portal.md.
+ * The demo property portal (`/<locale>/propiedades/`), a light, premium portal of its own: the search over a big
+ * picture, the listings with an illustrated map, the guided finder, the live auctions and what every listing brings.
+ * Four fictitious listings («Demo»); the only real action is WhatsApp. Guide: docs/portal.md.
  */
 export default async function PortalPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const l = locale as Locale;
-  const t = await getTranslations({ locale, namespace: 'portal' });
-  const ts = await getTranslations({ locale, namespace: 'site' });
-  const th = await getTranslations({ locale, namespace: 'home' });
-  const tl = await getTranslations({ locale, namespace: 'languages' });
+  const { t, header, footer, search, finder } = await portalTexts(locale);
   const em = (chunks: React.ReactNode) => <em>{chunks}</em>;
-
-  const cards = LISTINGS.map((x) => cardData(t, x, l, `${BASE_PATH}/${l}/propiedades/${x.id}/`));
-  const browser: BrowserText = {
-    label: t('filters.label'),
-    op: t('filters.op'),
-    type: t('filters.type'),
-    rooms: t('filters.rooms'),
-    sort: t('filters.sort'),
-    all: t('filters.all'),
-    allTypes: t('filters.allTypes'),
-    anyRooms: t('filters.anyRooms'),
-    roomsMin: t('filters.roomsMin', { n: '{n}' }),
-    sortFeatured: t('filters.sortFeatured'),
-    sortArea: t('filters.sortArea'),
-    sortRooms: t('filters.sortRooms'),
-    results: { one: t('filters.results', { n: 1 }).replace('1', '#'), other: t('filters.results', { n: 7 }).replace('7', '#') },
-    empty: t('filters.empty'),
-    reset: t('filters.reset'),
-    ops: { venta: t('op.venta'), alquiler: t('op.alquiler'), subasta: t('op.subasta') },
-    types: { casa: t('type.casa'), departamento: t('type.departamento'), ph: t('type.ph') },
-    card: {
-      photo: t('card.photo'),
-      plan: t('card.plan'),
-      view: t('card.view'),
-      tour: t('card.tour'),
-      model: t('card.model'),
-      fullPlan: t('card.fullPlan'),
-      live: t('card.live'),
-    },
-    demoBadge: t('demoBadge'),
-  };
+  const href = (id: string) => `${BASE_PATH}/${l}/propiedades/${id}/`;
+  const cards = LISTINGS.map((x) => cardData(t, x, l, href(x.id)));
+  const barrios = LISTINGS.map((x) => ({ x: BARRIO_LABEL[x.id][0], y: BARRIO_LABEL[x.id][1], name: t(`listings.${x.id}.barrio`) }));
+  const auctions = cards.filter((c) => c.op === 'subasta');
 
   return (
-    <>
-      <a href="#contenido" className="sr-only-focusable site-skip">
+    <div className="pp">
+      <a href="#contenido" className="sr-only-focusable pp-skip">
         {t('skip')}
       </a>
-      <div className="site theme-dark pt">
-        <header>
-          <div className="tp-top container-x">
-            <SiteNav
-              locale={l}
-              locales={routing.locales}
-              page="portal"
-              text={{ languageLabel: tl('label'), lead: t('toSite'), languages: { es: tl('es'), en: tl('en'), pt: tl('pt') } }}
-            />
-          </div>
-          <PortalBar
-            locale={l}
-            current="all"
-            text={{ brand: t('brand'), brandSub: t('brandSub'), nav: t('nav.label'), all: t('nav.all'), auctions: t('nav.auctions'), demo: t('demoBadge') }}
-          />
-        </header>
+      <PortalHeader locale={l} locales={routing.locales} current="home" text={header} />
 
-        <main id="contenido" tabIndex={-1}>
-          <section aria-labelledby="pt-title" className="pt-hero container-x">
-            <div aria-hidden className="tp-light" />
-            <p className="label tp-index">
-              <span className="readout">3D</span>
-              <span>{t('hero.label')}</span>
-            </p>
-            <h1 id="pt-title" className="display tp-title pt-title">
-              {t.rich('hero.title', { em })}
-            </h1>
-            <p className="tp-lead">{t('hero.lead')}</p>
-            <p className="pt-demo-note">
-              <span className="site-demo">{t('demoBadge')}</span> {t('demoNote')}
-            </p>
-          </section>
-
-          <section aria-label={t('nav.all')} className="container-x pt-results">
-            <Browser cards={cards} text={browser} />
-          </section>
-
-          <section aria-labelledby="pt-auctions" className="container-x">
-            <div className="pt-banner">
-              <Gavel aria-hidden size={28} className="pt-banner-icon" />
-              <div>
-                <h2 id="pt-auctions" className="pt-banner-title">
-                  {t('auctionsBanner.title')}
-                </h2>
-                <p className="pt-banner-text">{t('auctionsBanner.text')}</p>
-              </div>
-              <PortalLink locale={l} path="subastas/" className="btn btn-ghost btn-sm">
-                {t('auctionsBanner.cta')}
+      <main id="contenido" tabIndex={-1}>
+        <PortalSearch
+          cards={cards}
+          cardText={cardText(t)}
+          text={search()}
+          barrios={barrios}
+          heroImage={`${BASE_PATH}/propiedades/hero.webp`}
+          heroAlt={t('hero.photo')}
+          heroCopy={
+            <>
+              <h1 id="pp-hero-title" className="pp-hero-title">
+                {t.rich('hero.title', { em })}
+              </h1>
+              <p className="pp-hero-lead">{t('hero.lead')}</p>
+              <a href="#buscador" className="pp-hero-link">
+                {t('hero.finderLink')}
                 <ArrowRight aria-hidden size={16} />
+              </a>
+            </>
+          }
+        />
+
+        <section id="buscador" className="pp-finder" aria-labelledby="pp-finder-title">
+          <div className="pp-finder-in container-x">
+            <div className="pp-finder-copy">
+              <p className="pp-kicker">{t('finder.label')}</p>
+              <h2 id="pp-finder-title" className="pp-h2 pp-h2-xl">
+                {t.rich('finder.title', { em })}
+              </h2>
+              <p className="pp-lead">{t('finder.lead')}</p>
+            </div>
+            <Finder listings={LISTINGS} cards={cards} text={finder()} examples={[t('finder.ex1'), t('finder.ex2'), t('finder.ex3')]} />
+          </div>
+        </section>
+
+        <section className="pp-band" aria-labelledby="pp-band-title">
+          <div className="pp-band-in container-x">
+            <div className="pp-band-copy">
+              <p className="pp-kicker pp-kicker-light">
+                <Gavel aria-hidden size={16} />
+                {t('band.label')}
+              </p>
+              <h2 id="pp-band-title" className="pp-h2 pp-h2-xl">
+                {t.rich('band.title', { em })}
+              </h2>
+              <p className="pp-lead">{t('band.text')}</p>
+              <PortalLink locale={l} path="subastas/" className="pp-btn pp-btn-ivory">
+                {t('band.cta')}
+                <ArrowRight aria-hidden size={18} />
               </PortalLink>
             </div>
-          </section>
+            <ul className="pp-band-list">
+              {auctions.map((c) => (
+                <li key={c.id}>
+                  <a href={`${c.href}#subasta`} className="pp-lot">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- static export: pre-sized WebP renders */}
+                    <img src={c.photo} alt="" width={1280} height={800} loading="lazy" decoding="async" />
+                    <span className="pp-lot-live">
+                      <span aria-hidden className="pp-dot pp-dot-live" />
+                      {t('band.live')}
+                    </span>
+                    <span className="pp-demo pp-lot-demo">{t('demoBadge')}</span>
+                    <span className="pp-lot-body">
+                      <span className="pp-lot-title">{c.title}</span>
+                      <span className="pp-lot-place">{c.place}</span>
+                      <span className="pp-lot-foot">
+                        <span className="pp-price">{c.price}</span>
+                        <span className="pp-lot-go">
+                          {t('band.room')}
+                          <ArrowRight aria-hidden size={16} />
+                        </span>
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
-          <section aria-labelledby="pt-why" className="tp-gets pt-why">
-            <div className="container-x">
-              <p className="label tp-index">
-                <span className="readout">02</span>
-                <span>{t('why.section')}</span>
-              </p>
-              <h2 id="pt-why" className="display tp-h2">
-                {t.rich('why.title', { em })}
-              </h2>
-              <ul className="pt-why-list">
-                {WHY.map(([k, Icon]) => (
-                  <li key={k}>
-                    <Icon aria-hidden size={20} />
-                    <h3>{t(`why.items.${k}.name`)}</h3>
-                    <p>{t(`why.items.${k}.text`)}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-
-          <section aria-labelledby="pt-agencies" className="tp-cta container-x">
-            <h2 id="pt-agencies" className="display tp-h2">
-              {t.rich('agencies.title', { em })}
+        <section className="pp-every container-x" aria-labelledby="pp-every-title">
+          <div className="pp-every-media">
+            {/* eslint-disable-next-line @next/next/no-img-element -- static export: a pre-sized WebP render */}
+            <img src={photoUrl('alamos', 'maqueta')} alt={t('every.image')} width={1280} height={800} loading="lazy" decoding="async" />
+          </div>
+          <div className="pp-every-copy">
+            <p className="pp-kicker">{t('every.label')}</p>
+            <h2 id="pp-every-title" className="pp-h2 pp-h2-xl">
+              {t.rich('every.title', { em })}
             </h2>
-            <p className="tp-lead">{t('agencies.text')}</p>
-            <div className="tp-cta-actions">
-              <a href={whatsappUrl(t('agencies.message'))} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+            <ul className="pp-every-list">
+              {(Object.keys(EVERY_ICON) as (keyof typeof EVERY_ICON)[]).map((k) => {
+                const Icon = EVERY_ICON[k];
+                return (
+                  <li key={k}>
+                    <span className="pp-icon">
+                      <Icon aria-hidden size={20} />
+                    </span>
+                    <div>
+                      <h3>{t(`every.items.${k}.name`)}</h3>
+                      <p>{t(`every.items.${k}.text`)}</p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+
+        <section id="inmobiliarias" className="pp-agencies container-x" aria-labelledby="pp-agencies-title">
+          <div className="pp-agencies-card">
+            <div>
+              <h2 id="pp-agencies-title" className="pp-h2 pp-h2-xl">
+                {t.rich('agencies.title', { em })}
+              </h2>
+              <p className="pp-lead">{t('agencies.text')}</p>
+            </div>
+            <div className="pp-agencies-actions">
+              <a href={whatsappUrl(t('agencies.message'))} target="_blank" rel="noopener noreferrer" className="pp-btn pp-btn-solid">
                 <MessageCircle aria-hidden size={18} />
                 {t('agencies.whatsapp')}
               </a>
-              <DemoLink locale={l} className="btn btn-ghost btn-sm">
+              <DemoLink locale={l} className="pp-btn pp-btn-line">
                 {t('agencies.demo')}
               </DemoLink>
-              <Tour360Link locale={l} className="btn btn-ghost btn-sm">
+              <Tour360Link locale={l} className="pp-btn pp-btn-line">
                 {t('agencies.tour')}
               </Tour360Link>
             </div>
-          </section>
-        </main>
+          </div>
+        </section>
+      </main>
 
-        <footer aria-label={ts('footer.label')} className="site-foot container-x">
-          <BackToEclipse locale={l} className="btn btn-ghost btn-sm">
-            {th('back')}
-          </BackToEclipse>
-          <p className="label">{ts('footer.note')}</p>
-        </footer>
-      </div>
-    </>
+      <PortalFooter locale={l} text={footer} />
+    </div>
   );
 }

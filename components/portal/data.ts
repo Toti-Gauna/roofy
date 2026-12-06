@@ -1,6 +1,5 @@
 import { BASE_PATH } from '@/lib/env';
 import { formatMoney, type Listing } from '@/lib/homes/listings';
-import type { CardData } from './Browser';
 
 /** A `getTranslations` function for the `portal` namespace, narrowed to what these helpers use. */
 type T = (key: string, values?: Record<string, string | number>) => string;
@@ -18,41 +17,89 @@ export function priceTexts(t: T, l: Listing, locale: string): { price: string; n
   return { price };
 }
 
+export type FactKey = 'covered' | 'semi' | 'lot' | 'total' | 'ambientes' | 'dormitorios' | 'banos' | 'toilettes' | 'cocheras' | 'age' | 'orientation';
+
 /** The listing's sheet, in order: areas, rooms, age, orientation. `short` keeps the card's four. */
-export function facts(t: T, l: Listing, short = false): string[] {
-  const out = [t('facts.covered', { n: l.covered })];
-  if (short) return [...out, t('facts.ambientes', { n: l.ambientes }), t('facts.dormitorios', { n: l.dormitorios }), t('facts.banos', { n: l.banos })];
-  if (l.semi) out.push(t('facts.semi', { n: l.semi }));
-  out.push(l.type === 'departamento' ? t('facts.total', { n: l.lot }) : t('facts.lot', { n: l.lot }));
-  out.push(t('facts.ambientes', { n: l.ambientes }), t('facts.dormitorios', { n: l.dormitorios }), t('facts.banos', { n: l.banos }));
-  if (l.toilettes) out.push(t('facts.toilettes', { n: l.toilettes }));
-  if (l.cocheras) out.push(t('facts.cocheras', { n: l.cocheras }));
-  out.push(l.age === 0 ? t('facts.new') : t('facts.age', { n: l.age }));
-  out.push(t('facts.orientation', { o: t(`orientation.${l.orientation}`) }));
+export function factList(t: T, l: Listing, short = false): { key: FactKey; text: string }[] {
+  const out: { key: FactKey; text: string }[] = [{ key: 'covered', text: t('facts.covered', { n: l.covered }) }];
+  const rooms = [
+    { key: 'ambientes' as const, text: t('facts.ambientes', { n: l.ambientes }) },
+    { key: 'dormitorios' as const, text: t('facts.dormitorios', { n: l.dormitorios }) },
+    { key: 'banos' as const, text: t('facts.banos', { n: l.banos }) },
+  ];
+  if (short) return [...out, ...rooms];
+  if (l.semi) out.push({ key: 'semi', text: t('facts.semi', { n: l.semi }) });
+  out.push(l.type === 'departamento' ? { key: 'total', text: t('facts.total', { n: l.lot }) } : { key: 'lot', text: t('facts.lot', { n: l.lot }) });
+  out.push(...rooms);
+  if (l.toilettes) out.push({ key: 'toilettes', text: t('facts.toilettes', { n: l.toilettes }) });
+  if (l.cocheras) out.push({ key: 'cocheras', text: t('facts.cocheras', { n: l.cocheras }) });
+  out.push({ key: 'age', text: l.age === 0 ? t('facts.new') : t('facts.age', { n: l.age }) });
+  out.push({ key: 'orientation', text: t('facts.orientation', { o: t(`orientation.${l.orientation}`) }) });
   return out;
+}
+
+/** What a listing card shows (`ListingCard`), in the page's language. */
+export interface CardData {
+  id: string;
+  href: string;
+  name: string;
+  place: string;
+  barrio: string;
+  title: string;
+  op: Listing['op'];
+  type: Listing['type'];
+  opLabel: string;
+  price: string;
+  priceNote?: string;
+  facts: { key: FactKey; text: string }[];
+  photo: string;
+  photoAlt: string;
+  planAlt: string;
+  ambientes: number;
+  covered: number;
+  features: string[];
+  cocheras: number;
+  map: [number, number];
 }
 
 export function cardData(t: T, l: Listing, locale: string, href: string): CardData {
   const name = t(`listings.${l.id}.name`);
+  const barrio = t(`listings.${l.id}.barrio`);
   const { price, note } = priceTexts(t, l, locale);
   return {
     id: l.id,
     href,
     name,
-    barrio: t(`listings.${l.id}.barrio`),
+    barrio,
+    place: t('place', { barrio, city: t('city') }),
     title: t(`listings.${l.id}.title`),
     op: l.op,
     type: l.type,
-    opLabel: t(`op.${l.op}`),
-    typeLabel: t(`type.${l.type}`),
+    opLabel: l.auction ? t('card.live') : t(`op.${l.op}`),
     price,
     priceNote: note,
-    facts: facts(t, l, true),
+    facts: factList(t, l, true),
     photo: photoUrl(l.id, l.shots[0]),
     photoAlt: t('card.photoAlt', { name }),
     planAlt: t('card.planAlt', { name }),
     ambientes: l.ambientes,
     covered: l.covered,
-    live: !!l.auction,
+    features: l.features,
+    cocheras: l.cocheras,
+    map: l.map,
   };
+}
+
+/** The card's own labels. */
+export interface CardText {
+  photo: string;
+  plan: string;
+  tour3d: string;
+  demo: string;
+  /** «Ver {name}». */
+  open: string;
+}
+
+export function cardText(t: T): CardText {
+  return { photo: t('card.photo'), plan: t('card.plan'), tour3d: t('card.tour3d'), demo: t('demoBadge'), open: t('card.open', { name: '{name}' }) };
 }

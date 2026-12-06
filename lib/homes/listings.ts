@@ -56,6 +56,8 @@ export interface Listing {
   orientation: 'N' | 'S' | 'E' | 'O' | 'NE' | 'NO' | 'SE' | 'SO';
   /** Feature keys (`portal.features.<key>`). */
   features: string[];
+  /** Where it sits on the portal's illustrated map of a fictitious city (viewBox 1000 × 640). */
+  map: [number, number];
   /** The photos (rendered from the 3D model): `public/propiedades/<id>/<shot>.webp`. The first is the cover. */
   shots: string[];
 }
@@ -81,6 +83,7 @@ export const LISTINGS: Listing[] = [
     age: 4,
     orientation: 'N',
     features: ['pileta', 'deck', 'cocinaIntegrada', 'placard', 'luminoso', 'jardin'],
+    map: [380, 500],
     shots: ['exterior', 'living', 'cocina', 'dormitorio', 'maqueta'],
   },
   {
@@ -101,6 +104,7 @@ export const LISTINGS: Listing[] = [
     age: 0,
     orientation: 'N',
     features: ['balcon', 'vistaRio', 'cocinaIntegrada', 'banera', 'amenities', 'seguridad'],
+    map: [700, 168],
     shots: ['balcon', 'living', 'cocina', 'dormitorio', 'maqueta'],
   },
   {
@@ -121,6 +125,7 @@ export const LISTINGS: Listing[] = [
     age: 70,
     orientation: 'N',
     features: ['patio', 'parrilla', 'techosAltos', 'pinotea', 'sinExpensas', 'reciclado'],
+    map: [540, 336],
     shots: ['patio', 'living', 'cocina', 'dormitorio', 'maqueta'],
   },
   {
@@ -141,6 +146,7 @@ export const LISTINGS: Listing[] = [
     age: 12,
     orientation: 'N',
     features: ['pileta', 'galeria', 'parrilla', 'suite', 'jardin', 'cocinaIsla'],
+    map: [300, 214],
     shots: ['exterior', 'living', 'galeria', 'cocina', 'maqueta'],
   },
 ];

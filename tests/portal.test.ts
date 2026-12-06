@@ -20,6 +20,19 @@ describe('the demo portal', () => {
       for (const s of l.shots) expect(existsSync(new URL(`../public/propiedades/${l.id}/${s}.webp`, import.meta.url)), `${l.id}/${s}`).toBe(true);
     }
     expect(existsSync(new URL('../public/tour-360/poster.webp', import.meta.url))).toBe(true);
+    expect(existsSync(new URL('../public/propiedades/hero.webp', import.meta.url))).toBe(true);
+  });
+
+  it('puts every listing on the map, apart from the others', () => {
+    for (const l of LISTINGS) {
+      // Inside the drawing (1000 × 640), away from the edges a cropped map can lose.
+      expect(l.map[0], l.id).toBeGreaterThanOrEqual(200);
+      expect(l.map[0], l.id).toBeLessThanOrEqual(800);
+      expect(l.map[1], l.id).toBeGreaterThanOrEqual(120);
+      expect(l.map[1], l.id).toBeLessThanOrEqual(560);
+    }
+    for (const a of LISTINGS)
+      for (const b of LISTINGS) if (a !== b) expect(Math.hypot(a.map[0] - b.map[0], a.map[1] - b.map[1]), `${a.id}/${b.id}`).toBeGreaterThan(120);
   });
 
   it('states areas the plan backs up', () => {
@@ -67,6 +80,8 @@ describe('the demo portal', () => {
       for (const r of l.home.rooms) expect(at(m.homes as Tree, `kinds.${r.kind}`), r.kind).toBeTruthy();
       for (const i of l.home.infos) expect(at(m.homes as Tree, `info.${l.id}.${i.id}.title`), `${l.id}.${i.id}`).toBeTruthy();
     }
+    for (const k of ['hero.title', 'hero.search', 'results.title', 'finder.title', 'band.title', 'every.title', 'footer.legal'])
+      expect(at(p, k), k).toBeTruthy();
     const all = JSON.stringify([p, m.homes, m.portalMeta, m.auctionsMeta]);
     expect(all).not.toMatch(/\b(IA|AI)\b/);
     // The auction says it is a simulation and that nothing is sent.

@@ -6,7 +6,7 @@
  * outside, «maqueta» is the cut-away model. Uses the preinstalled Playwright Chromium (software WebGL) and rolldown
  * (already in node_modules through Vitest). Run it again whenever a home, its scene or the engine changes:
  *   node scripts/homes-stills.mjs            (everything)
- *   node scripts/homes-stills.mjs alamos     (one listing)
+ *   node scripts/homes-stills.mjs alamos     (one listing; «hero» or «poster» for those two)
  */
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -75,6 +75,13 @@ writeFileSync(
      const e = createEngine(c, HOMES.aurora);
      e.resize();
      e.render({ x: 5.2, y: EYE_H, z: -9.4, yaw: 176, pitch: -3, fov: 52 }, 1.0);
+   };
+   /** The portal's hero (public/propiedades/hero.webp): a wide, low view of a home from its garden. */
+   (window as any).hero = (id: string, cam: { x: number; y: number; z: number; yaw: number; pitch: number; fov: number }) => {
+     const c = document.querySelector('canvas')!;
+     const e = createEngine(c, HOMES[id]);
+     e.resize();
+     e.render(cam, 1.0);
    };`,
 );
 await build({ input: join(work, 'entry.ts'), resolve: { alias: { '@': root } }, output: { file: join(work, 'bundle.js'), format: 'iife' }, logLevel: 'silent' });
@@ -82,7 +89,16 @@ await build({ input: join(work, 'entry.ts'), resolve: { alias: { '@': root } }, 
 const { chromium } = require('playwright');
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 
-async function render(w, h, call, args, out) {
+/** The hero only: a warmer, calmer grade (less saturated grass and sky), to sit under ivory type. */
+const GRADE = `from PIL import ImageEnhance, Image
+def grade(im):
+    im = ImageEnhance.Color(im).enhance(0.78)
+    im = ImageEnhance.Contrast(im).enhance(1.04)
+    warm = Image.new('RGB', im.size, (236, 214, 178))
+    return Image.blend(im, warm, 0.08)
+`;
+
+async function render(w, h, call, args, out, graded = false) {
   writeFileSync(join(work, 'index.html'), `<!doctype html><body style="margin:0"><canvas style="width:${w}px;height:${h}px;display:block"></canvas><script src="bundle.js"></script>`);
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
   const errors = [];
@@ -93,7 +109,8 @@ async function render(w, h, call, args, out) {
   const png = join(work, 'shot.png');
   await page.screenshot({ path: png });
   await page.close();
-  execFileSync('python3', ['-I', '-c', `from PIL import Image; Image.open(${JSON.stringify(png)}).convert('RGB').save(${JSON.stringify(out)}, 'WEBP', quality=78, method=6)`]);
+  const open = `Image.open(${JSON.stringify(png)}).convert('RGB')`;
+  execFileSync('python3', ['-I', '-c', `${GRADE}\n${graded ? `grade(${open})` : open}.save(${JSON.stringify(out)}, 'WEBP', quality=78, method=6)`]);
   console.log(`Wrote ${out.slice(root.length + 1)}`);
 }
 
@@ -105,9 +122,13 @@ await probe.close();
 
 for (const [id, shot] of shots) {
   if (only && only !== id && only !== 'poster') continue;
-  if (only === 'poster') break;
+  if (only === 'poster' || only === 'hero') break;
   mkdirSync(join(root, 'public/propiedades', id), { recursive: true });
   await render(1280, 800, 'shot', [id, shot], join(root, 'public/propiedades', id, `${shot}.webp`));
+}
+const HERO = process.env.HERO ? JSON.parse(process.env.HERO) : ['alamos', { x: 0.5, y: 1.4, z: -15.2, yaw: 158, pitch: -2, fov: 54 }];
+if (!only || only === 'hero') {
+  await render(2400, 1200, 'hero', HERO, join(root, 'public/propiedades/hero.webp'), true);
 }
 if (!only || only === 'poster' || only === 'aurora') {
   mkdirSync(join(root, 'public/tour-360'), { recursive: true });

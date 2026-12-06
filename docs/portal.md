@@ -8,17 +8,43 @@ envía ningún dato (ni consultas ni ofertas).
 Nombre a la vista: **«Eclipse» + «propiedades»** (provisorio, ver `docs/decisiones-abiertas.md`). Es un portal propio: no usa el
 nombre, la marca ni el aspecto de ningún portal existente.
 
+## Estética (rediseño del 06/12/2026)
+
+Pedido de Ignacio: que deje de verse «modo demo» y parezca un portal de verdad, más premium. El portal tiene **su propia estética,
+clara**, aparte del sitio oscuro de Eclipse (la home, la demo de Lumen y `/tour-360/` siguen con la de Eclipse):
+
+- Paleta **«Marfil y bosque»**: fondo marfil `#F7F4EE`, tinta `#16181D`, **verde bosque `#1F4D3F` como el único acento sólido**
+  de cada pantalla (reemplaza al ámbar en el portal), bronce `#B08A57` para detalles (íconos de la ficha, rótulos), terracota
+  `#C2553D` solo para lo que está en vivo (subastas). Bandas oscuras en bosque profundo `#12302A`; pie en `#0C201C`.
+- Títulos en Instrument Serif (cursiva en verde o arena para la palabra que importa), el resto en Geist.
+- Todo en `components/portal/portal.css`, con clases `pp-*` dentro de `.pp` (que redefine `--fg`, `--accent`, `--focus`… en claro).
+  La sala de subasta usa `auc-*`. El visor 3D no cambia: va sobre un bloque oscuro (`.pp-stage`) con sus botones en marfil.
+- Portada: `public/propiedades/hero.webp` (Los Álamos desde el jardín, 2400 × 1200, con un etalonado más cálido y menos saturado),
+  sale de `node scripts/homes-stills.mjs hero`.
+
 ## Páginas
 
-- `/<idioma>/propiedades/` — buscador (operación, tipo, ambientes, orden; todo en el navegador), tarjetas con la foto o, con su
-  interruptor, el plano; aviso de subastas, «por qué este portal» y el pedido por WhatsApp (el ámbar de la pantalla).
-- `/<idioma>/propiedades/<id>/` — el aviso: visor 3D con tres modos, ficha, descripción y características, **plano completo**
+- `/<idioma>/propiedades/` — portada con la foto y el buscador encima (Comprar / Alquilar / Subastas, tipo, ambientes, barrio),
+  resultados con **mapa ilustrado** de Lumen (ciudad ficticia: fijo al costado desde 1100 px, «Lista / Mapa» en celular; pasar
+  por una tarjeta marca su precio en el mapa), el **buscador que conversa** (abajo), la banda de subastas en vivo, «así se ve
+  cada aviso» y el pedido por WhatsApp. Todo filtra en el navegador; `#comprar` y `#alquilar` abren con esa operación.
+- `/<idioma>/propiedades/<id>/` — el aviso: galería (mosaico; en celular se desliza) con botones que abren el visor en cada modo,
+  visor 3D con tres modos, ficha, descripción y características, ubicación en el mapa, otras propiedades, **plano completo**
   (medidas, superficie por ambiente, puertas, ventanas y muebles) con la tabla de ambientes, imágenes, y a un costado el precio o
   la **sala de subasta** (`#subasta`), la inmobiliaria ficticia y «Quiero un portal así» (WhatsApp). En celular, el precio o la
   subasta van antes del plano.
 - `/<idioma>/propiedades/subastas/` — cómo funciona (recorrer, entrar a la sala, ofertar) y las propiedades en subasta, cada una
   con el enlace a su sala.
 - Desde la home (pie), el tour 360 y entre las páginas del portal (`PortalLink`, que conserva `moneda` y `utm_*` como `siteHref`).
+
+## El buscador que conversa (`components/portal/Finder.tsx`, `lib/homes/concierge.ts`)
+
+«Contanos qué buscás»: **guiado, con guion fijo, sin modelo** (como el chat de la demo: no se escribe «IA»/«AI»). Pregunta
+operación → tipo → ambientes → qué no puede faltar (pileta, balcón, patio, parrilla, jardín, cochera), con botones; o se escribe una
+frase («casa con pileta para comprar») que se lee con listas de palabras de `portal.finder.words.*` en cada idioma (palabras
+enteras, sin tildes). Responde con las que cumplen todo o, si ninguna, las dos más cercanas con «Le falta: …»; «Verlas en el
+listado» aplica lo mismo a los filtros. Piensa y escribe al ritmo del kit (`pace.ts`), un toque muestra el mensaje entero, con
+movimiento reducido responde al instante, y lleva el sello «Demostración guionada». Nada se envía.
 
 ## El visor (`components/homes/HomeViewer.tsx`)
 
@@ -30,7 +56,8 @@ Se carga solo al tocar «Entrar a la casa» (el motor WebGL2 va por `import()`);
    la **camina a 1,5 m de altura**, mirando hacia donde va; la línea se corta donde toca una pared. Pausa para mirar alrededor,
    seguir, volver a empezar o cambiar el recorrido. Con movimiento reducido no hay caminata: se avanza de a pasos de 1,5 m.
 
-`primary={false}` deja los botones del visor sin ámbar cuando al lado hay una subasta (el «Ofertar» es el ámbar de la pantalla).
+`primary={false}` deja los botones del visor sin acento cuando al lado hay una subasta (el «Ofertar» es el acento de la pantalla).
+La galería del aviso cambia el modo con el evento `VIEWER_MODE_EVENT`.
 
 ## Las casas (`lib/homes/`)
 
@@ -68,6 +95,8 @@ parpadeo ni destello.
 
 - `tests/homes.test.ts` — cada casa: ambientes alcanzables por puertas, aberturas en paredes, muebles dentro de su ambiente,
   recorrido sugerido sin cortes, la escena se arma.
-- `tests/portal.test.ts` — un aviso por casa, imágenes en disco, ficha que coincide con el plano, subastas que pueden terminar con
-  y sin venta, textos en los tres idiomas, «Demo», sin «IA».
+- `tests/portal.test.ts` — un aviso por casa, imágenes y portada en disco, ficha que coincide con el plano, cada aviso en el mapa
+  (lejos de los bordes y de los demás), subastas que pueden terminar con y sin venta, textos en los tres idiomas, «Demo», sin «IA».
+- `tests/concierge.test.ts` — el buscador que conversa: lee frases (palabras enteras), ordena por lo que falta y entiende sus
+  propios ejemplos en los tres idiomas.
 - `scripts/hostinger-smoke.sh` — el portal y un aviso en subasta responden, con `noindex`.

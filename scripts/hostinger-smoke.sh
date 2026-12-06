@@ -20,7 +20,7 @@ for locale in es en pt; do
   [[ "$tour" == *'tour-title'* ]] || { echo "The $locale 360 tour does not look like the tour page." >&2; exit 1; }
   [[ "$tour" == *'name="robots" content="noindex, nofollow"'* ]] || { echo "The $locale 360 tour is missing noindex." >&2; exit 1; }
   portal=$(fetch "$base/$locale/propiedades/")
-  [[ "$portal" == *'pt-title'* ]] || { echo "The $locale property portal does not look like the portal." >&2; exit 1; }
+  [[ "$portal" == *'pp-hero-title'* ]] || { echo "The $locale property portal does not look like the portal." >&2; exit 1; }
   [[ "$portal" == *'name="robots" content="noindex, nofollow"'* ]] || { echo "The $locale property portal is missing noindex." >&2; exit 1; }
   listing=$(fetch "$base/$locale/propiedades/alamos/")
   [[ "$listing" == *'id="subasta"'* ]] || { echo "The $locale auction listing has no auction room." >&2; exit 1; }
