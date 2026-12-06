@@ -171,7 +171,11 @@ propiedades.
   P0.3. Cortes a tiempo de música, rótulos en la estética del portal y el sello «Demo · datos ficticios».
 - **Sonido:** la música es de la orquesta propia (`components/video/score/`, con melodía, armonía y bajo); la voz por encima, con
   la música bajando cuando habla; mezcla a −16 LUFS como el video de Contact.
-- **Voz en los tres idiomas:** guion por idioma en `messages/*.json` y una locución por idioma (de dónde sale la voz: decisión 9).
+- **Voz en los tres idiomas, con ElevenLabs** (decisión 9): guion por idioma en `messages/*.json`; el script de render pide
+  cada frase a la API de ElevenLabs con `fetch` (sin SDK: ninguna dependencia nueva), modelo multilingüe, una voz por idioma
+  (rioplatense en español, brasileña en portugués). Cada frase se guarda en el repo con el hash de su texto y su voz
+  (`components/video/films/inmueble/voz/<idioma>/<hash>.mp3`): solo se vuelve a pedir lo que cambió, y el video se puede
+  renderizar sin la clave. La duración real de cada frase ajusta los cortes. En los créditos: «Voz sintética (ElevenLabs)».
 - **Formatos:** 16:9 para el aviso y 9:16 para redes; póster, subtítulos y transcripción. En el aviso, «Ver el video» al lado
   de la galería con el reproductor que ya existe (sin autoplay, sin sonido al empezar, un medio a la vez).
 - **Una plantilla, no un video a mano:** la película toma cualquier casa de `lib/homes/houses/` (sus puntos de vista, su
@@ -310,7 +314,7 @@ y documenta. Ninguna ola espera a una posterior.
 | 6 | ¿Más casas? (con 4 el portal se siente vacío) | Diseñar para 4 destacados; dos casas nuevas serían un lote aparte de la ola de Opus (L) |
 | 7 | Ola opcional (resto del sitio) | No, hasta que Ignacio lo pida |
 | 8 | Un PR por lote o por tramo | Por tramo (commit por lote): menos PR, y se ve el avance en Pages al cerrar cada tramo |
-| 9 | De dónde sale la voz del video (P3.6) | A decidir antes del tramo F. Opciones: **(a)** voz grabada (Ignacio o un locutor, una por idioma): la más cálida, pero cada cambio de guion pide grabar de nuevo; **(b)** voz sintética de un servicio de texto a voz: se rehace sola en cada render, pide una clave de API (se carga en el entorno, nunca en el repo) y tiene costo por uso, y se acredita como «voz sintética»; **(c)** sin voz, con subtítulos. Recomendado: (b) para iterar y, si el resultado convence, (a) para la versión final |
+| 9 | De dónde sale la voz del video (P3.6) | **Decidido (Ignacio, 06/12/2026): ElevenLabs, con su cuenta.** La clave nunca va al repo: se carga como secreto de red del entorno de la sesión que haga el tramo F (host `api.elevenlabs.io`, encabezado `xi-api-key`), en un entorno propio de roofy y no en el Default. Las voces se eligen al empezar el tramo F con muestras de cada idioma; si se usa una voz clonada, solo la del propio Ignacio y con su consentimiento. Hay que confirmar que el plan de ElevenLabs permita uso comercial |
 | 10 | Qué videos y formatos | Casa Aurora en es/en/pt, 16:9 y 9:16 (6 archivos); las otras tres casas al aprobar el primero. Todos los videos juntos pesarían unos 150 MB: si eso molesta en el repo, se sirven desde otro lado (decisión aparte) |
 
 ---
