@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { Enter } from "./Enter";
 
 export interface MapPin {
   id: string;
@@ -47,7 +48,7 @@ export function CityMap({
     ? ({ "--fx": focus[0] / 1000, "--fy": focus[1] / 640 } as CSSProperties)
     : undefined;
   return (
-    <figure className={`pp-map ${className}`} aria-label={text.label}>
+    <Enter as="figure" className={`pp-map ${className}`} aria-label={text.label}>
       <div className="pp-map-canvas" style={style}>
         {/* The drawing and its pins share one layer, sized to cover the box, so a pin always sits on its spot. */}
         <div className="pp-map-stage">
@@ -125,6 +126,7 @@ export function CityMap({
             {pins.map((p) => (
               <li
                 key={p.id}
+                data-pp-item="drop"
                 style={{ left: `${p.x / 10}%`, top: `${(p.y / 640) * 100}%` }}
               >
                 {p.href ? (
@@ -156,6 +158,6 @@ export function CityMap({
         {children}
       </div>
       <figcaption className="pp-map-note">{text.note}</figcaption>
-    </figure>
+    </Enter>
   );
 }

@@ -5,7 +5,7 @@ import { Box, Footprints, Info, Map as MapIcon, Maximize2, Minimize2, Orbit, Pau
 import { HOMES } from '@/lib/homes';
 import { clipWalk, coreBounds, EYE_H, linksFrom, roomAt, route, viewpoint, WALK_EYE_H, type Home } from '@/lib/homes/model';
 import { useMediaQuery } from '@/lib/useMediaQuery';
-import type { Camera, Engine } from './engine';
+import type { Camera, Engine, Look } from './engine';
 import { PlanView, type PlanLabel } from './PlanView';
 import './viewer.css';
 
@@ -149,8 +149,11 @@ export function HomeViewer({
   initialMode,
   locale = 'es',
   primary = true,
+  look = 'classic',
 }: {
   locale?: string;
+  /** The engine's light and colour: `portal` on the property portal, `classic` (the 360 tour). */
+  look?: Look;
   /** Whether the viewer's main buttons take the screen's one solid amber (not next to a live auction's «Ofertar»). */
   primary?: boolean;
   homeId: string;
@@ -227,7 +230,7 @@ export function HomeViewer({
     try {
       const { createEngine } = await import('./engine');
       const canvas = canvasRef.current;
-      const engine = canvas ? createEngine(canvas, home) : null;
+      const engine = canvas ? createEngine(canvas, home, look) : null;
       if (!engine) {
         setPhase('unsupported');
         return;
@@ -237,7 +240,7 @@ export function HomeViewer({
     } catch {
       setPhase('unsupported');
     }
-  }, [home]);
+  }, [home, look]);
 
   useEffect(() => {
     if (phase === 'ready' && !(mode === 'walk' && strollState === 'draw')) stageRef.current?.focus({ preventScroll: true });

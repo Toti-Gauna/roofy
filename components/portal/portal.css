@@ -30,6 +30,26 @@
   --pp-shadow: 0 1px 2px rgb(22 24 29 / 0.04), 0 10px 30px -14px rgb(22 24 29 / 0.16);
   --pp-shadow-lg: 0 2px 6px rgb(22 24 29 / 0.05), 0 30px 60px -28px rgb(22 24 29 / 0.32);
 
+  /* Art direction (docs/portal-arte.md). Radii: chips and buttons pill, controls 12, cards 20, stages 28. */
+  --pp-radius-sm: 12px;
+  --pp-radius-lg: 28px;
+  --pp-shadow-sm: 0 1px 2px rgb(22 24 29 / 0.05), 0 4px 12px -6px rgb(22 24 29 / 0.12);
+  --pp-shadow-float: 0 1px 2px rgb(22 24 29 / 0.06), 0 18px 40px -16px rgb(18 48 42 / 0.28);
+  /* Motion: four durations, three curves, one stagger. Only transform, opacity and clip-path move. */
+  --pp-t-micro: 120ms; /* press, toggle, hover tint */
+  --pp-t-ui: 240ms; /* chips, menus, a card lifting */
+  --pp-t-reveal: 480ms; /* a block entering the screen */
+  --pp-t-scene: 900ms; /* a picture or a map opening, the hero */
+  --pp-ease: cubic-bezier(0.16, 1, 0.3, 1); /* expo out: things arriving */
+  --pp-ease-soft: cubic-bezier(0.33, 0, 0.2, 1); /* hover and state changes */
+  --pp-ease-model: cubic-bezier(0.65, 0, 0.25, 1); /* slow in-out: the scale model, the camera */
+  --pp-stagger: 50ms;
+  /* Layers. */
+  --pp-z-sticky: 20;
+  --pp-z-header: 40;
+  --pp-z-overlay: 50;
+  --pp-z-toast: 60;
+
   /* The shared tokens, light. */
   --fg: var(--pp-ink);
   --fg-muted: var(--pp-muted);
@@ -57,11 +77,18 @@ body:has(.pp) {
   position: fixed;
   top: 8px;
   left: 8px;
-  z-index: 60;
+  z-index: var(--pp-z-toast);
   padding: 10px 16px;
   border-radius: 999px;
   background: var(--pp-ink);
   color: var(--pp-ivory);
+}
+
+/* ---- Pictures: a blurred placeholder under every render while it loads (components/portal/Still.tsx) ------------ */
+.pp-still {
+  background-color: var(--pp-sand);
+  background-size: cover;
+  background-position: center;
 }
 
 /* ---- Type ------------------------------------------------------------------------------------------------------ */
@@ -261,11 +288,11 @@ body:has(.pp) {
   text-decoration: none;
   white-space: nowrap;
   transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease,
-    box-shadow 0.25s ease,
-    transform 0.2s var(--ease-expo);
+    background-color var(--pp-t-ui) var(--pp-ease-soft),
+    border-color var(--pp-t-ui) var(--pp-ease-soft),
+    color var(--pp-t-ui) var(--pp-ease-soft),
+    box-shadow var(--pp-t-ui) var(--pp-ease-soft),
+    transform var(--pp-t-ui) var(--pp-ease);
 }
 .pp-btn:active {
   transform: scale(0.98);
@@ -312,7 +339,7 @@ body:has(.pp) {
 .pp-head {
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: var(--pp-z-header);
   border-bottom: 1px solid var(--pp-line);
   background: rgb(247 244 238 / 0.9);
   backdrop-filter: saturate(1.4) blur(14px);
@@ -549,9 +576,9 @@ body:has(.pp) {
   font-weight: 600;
   color: var(--pp-muted);
   transition:
-    background-color 0.2s ease,
-    color 0.2s ease,
-    box-shadow 0.2s ease;
+    background-color var(--pp-t-ui) var(--pp-ease-soft),
+    color var(--pp-t-ui) var(--pp-ease-soft),
+    box-shadow var(--pp-t-ui) var(--pp-ease-soft);
 }
 .pp-search-tabs button[aria-checked='true'] {
   background: var(--pp-paper);
@@ -821,9 +848,9 @@ body:has(.pp) {
   background: var(--pp-paper);
   box-shadow: 0 1px 2px rgb(22 24 29 / 0.03);
   transition:
-    box-shadow 0.3s ease,
-    transform 0.3s var(--ease-expo),
-    border-color 0.3s ease;
+    box-shadow var(--pp-t-ui) var(--pp-ease-soft),
+    transform var(--pp-t-ui) var(--pp-ease),
+    border-color var(--pp-t-ui) var(--pp-ease-soft);
 }
 .pp-card:hover,
 .pp-card:focus-within,
@@ -843,7 +870,7 @@ body:has(.pp) {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.8s var(--ease-expo);
+  transition: transform var(--pp-t-scene) var(--pp-ease);
 }
 .pp-card:hover .pp-card-media img {
   transform: scale(1.04);
@@ -1084,9 +1111,9 @@ body:has(.pp) {
   text-decoration: none;
   white-space: nowrap;
   transition:
-    background-color 0.2s ease,
-    color 0.2s ease,
-    transform 0.25s var(--ease-expo);
+    background-color var(--pp-t-ui) var(--pp-ease-soft),
+    color var(--pp-t-ui) var(--pp-ease-soft),
+    transform var(--pp-t-ui) var(--pp-ease);
 }
 .pp-map-pin::after {
   content: '';
@@ -1351,9 +1378,9 @@ a.pp-map-pin::before {
   font-weight: 600;
   color: var(--pp-ink);
   transition:
-    border-color 0.2s ease,
-    background-color 0.2s ease,
-    color 0.2s ease;
+    border-color var(--pp-t-ui) var(--pp-ease-soft),
+    background-color var(--pp-t-ui) var(--pp-ease-soft),
+    color var(--pp-t-ui) var(--pp-ease-soft);
 }
 .pp-chip:hover {
   border-color: var(--pp-forest);
@@ -1461,8 +1488,8 @@ a.pp-map-pin::before {
   color: var(--pp-ivory);
   text-decoration: none;
   transition:
-    border-color 0.25s ease,
-    background-color 0.25s ease;
+    border-color var(--pp-t-ui) var(--pp-ease-soft),
+    background-color var(--pp-t-ui) var(--pp-ease-soft);
 }
 .pp-lot:hover {
   border-color: rgb(247 244 238 / 0.35);
@@ -1787,7 +1814,7 @@ a.pp-map-pin::before {
     overflow: hidden;
   }
   .pp-gallery-grid li img {
-    transition: transform 0.8s var(--ease-expo);
+    transition: transform var(--pp-t-scene) var(--pp-ease);
   }
   .pp-gallery-grid li:hover img {
     transform: scale(1.03);
@@ -2394,6 +2421,85 @@ a.pp-map-pin::before {
 }
 
 /* ---- Reduced motion -------------------------------------------------------------------------------------------- */
+/* ---- Entrances (components/portal/Enter.tsx, docs/portal-arte.md §3) ---------------------------------------------- */
+/* Hidden only while JavaScript holds the section at the door ('wait'); without it, everything is in place. */
+[data-pp-enter='wait'] [data-pp-item='rise'] {
+  opacity: 0;
+  translate: 0 16px;
+}
+[data-pp-enter='wait'] [data-pp-item='open'] {
+  clip-path: inset(6% 6% 6% 6% round var(--pp-radius));
+  opacity: 0.4;
+}
+[data-pp-enter='wait'] [data-pp-item='draw'] {
+  scale: 0 1;
+}
+[data-pp-enter='wait'] [data-pp-item='drop'] {
+  opacity: 0;
+  translate: 0 -14px;
+}
+[data-pp-enter='in'] [data-pp-item] {
+  --pp-delay: calc(var(--pp-i, 0) * var(--pp-stagger));
+  transition:
+    opacity var(--pp-t-reveal) var(--pp-ease) var(--pp-delay),
+    translate var(--pp-t-reveal) var(--pp-ease) var(--pp-delay);
+}
+[data-pp-enter='in'] [data-pp-item='open'] {
+  clip-path: inset(0 0 0 0 round var(--pp-radius));
+  transition:
+    clip-path var(--pp-t-scene) var(--pp-ease) var(--pp-delay),
+    opacity var(--pp-t-scene) var(--pp-ease) var(--pp-delay);
+}
+[data-pp-enter='in'] [data-pp-item='draw'] {
+  transform-origin: 0 50%;
+  transition: scale var(--pp-t-scene) var(--pp-ease) var(--pp-delay);
+}
+/* The map: pins fall into place after the drawing, one by one. */
+[data-pp-enter='in'] [data-pp-item='drop'] {
+  --pp-delay: calc(var(--pp-t-ui) + var(--pp-i, 0) * var(--pp-stagger) * 2);
+}
+
+/* The hero is on screen from the first paint: CSS alone, no hiding by script, the title never moves. */
+@media (prefers-reduced-motion: no-preference) {
+  .pp-hero-img {
+    animation: pp-hero-open var(--pp-t-scene) var(--pp-ease) both;
+  }
+  .pp-hero-lead,
+  .pp-hero-link,
+  .pp-search,
+  .pp-includes {
+    animation: pp-rise var(--pp-t-reveal) var(--pp-ease) both;
+  }
+  .pp-hero-lead {
+    animation-delay: 120ms;
+  }
+  .pp-hero-link {
+    animation-delay: 170ms;
+  }
+  .pp-search {
+    animation-delay: 300ms;
+  }
+  .pp-includes {
+    animation-delay: 380ms;
+  }
+}
+@keyframes pp-hero-open {
+  from {
+    clip-path: inset(3% 3% 3% 3% round var(--pp-radius-lg));
+    scale: 1.04;
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 0);
+    scale: 1;
+  }
+}
+@keyframes pp-rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pp-dot-live,
   .pp-think-orb,

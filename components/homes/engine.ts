@@ -20,6 +20,44 @@ export interface Camera {
   fov: number;
 }
 
+/**
+ * How the light and colour feel. `classic`: the original midday light (the 360 tour keeps it). `portal`: the property
+ * portal's look (docs/portal-arte.md): a lower, warmer sun with longer shadows, a pale sky, warmer ambient light and a
+ * final grade that calms the greens and warms the whites, like a photographed architect's model.
+ */
+export type Look = 'classic' | 'portal';
+
+interface LookDef {
+  sun: Vec3;
+  sunCol: Vec3;
+  zenith: Vec3;
+  horizon: Vec3;
+  hemiSky: Vec3;
+  hemiGround: Vec3;
+  grade: number;
+}
+
+const LOOKS: Record<Look, LookDef> = {
+  classic: {
+    sun: normalize([-0.42, 0.6, -0.68]),
+    sunCol: [3.1, 2.85, 2.45],
+    zenith: [0.11, 0.27, 0.62],
+    horizon: [0.6, 0.7, 0.8],
+    hemiSky: [0.46, 0.58, 0.78],
+    hemiGround: [0.3, 0.28, 0.22],
+    grade: 0,
+  },
+  portal: {
+    sun: normalize([-0.56, 0.47, -0.68]),
+    sunCol: [3.25, 2.78, 2.16],
+    zenith: [0.24, 0.4, 0.66],
+    horizon: [0.7, 0.75, 0.8],
+    hemiSky: [0.52, 0.56, 0.62],
+    hemiGround: [0.33, 0.3, 0.24],
+    grade: 1,
+  },
+};
+
 export interface RenderOptions {
   /** The cut-away model: no roof (and nothing above the home), the sun inside the rooms. */
   cutaway?: boolean;
@@ -35,10 +73,11 @@ export interface Engine {
   dispose(): void;
 }
 
-const SUN: Vec3 = normalize([-0.42, 0.6, -0.68]);
-
 const COMMON = /* glsl */ `
 uniform vec3 uSunDir;
+uniform vec3 uZenith;
+uniform vec3 uHorizon;
+uniform float uGrade;
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
@@ -48,9 +87,7 @@ float noise(vec2 p) {
 float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * noise(p); p *= 2.03; a *= 0.5; } return s; }
 vec3 skyColor(vec3 d) {
   float y = d.y;
-  vec3 zenith = vec3(0.11, 0.27, 0.62);
-  vec3 horizon = vec3(0.60, 0.70, 0.80);
-  vec3 c = mix(horizon, zenith, pow(clamp(y, 0.0, 1.0), 0.5));
+  vec3 c = mix(uHorizon, uZenith, pow(clamp(y, 0.0, 1.0), 0.5));
   c = mix(c, vec3(0.34, 0.38, 0.30), smoothstep(0.0, -0.08, y));
   float s = max(dot(d, uSunDir), 0.0);
   c += vec3(1.0, 0.82, 0.58) * (pow(s, 6.0) * 0.28 + pow(s, 64.0) * 0.6) + vec3(1.0, 0.95, 0.85) * smoothstep(0.9993, 0.9997, s) * 40.0;
@@ -62,10 +99,22 @@ vec3 skyColor(vec3 d) {
   }
   return c * 1.25;
 }
+/** The portal's grade, on display colours: greens calmed toward sage, whites warmed, a soft curve and lifted blacks. */
+vec3 grade(vec3 c) {
+  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  // Greens and yellow-greens (grass, leaves): well above blue and not below red. Wood, brick and whites stay out.
+  float green = clamp((c.g - c.b) * 2.5, 0.0, 1.0) * clamp((c.g - c.r) * 6.0 + 0.6, 0.0, 1.0);
+  c = mix(vec3(l), c, mix(0.92, 0.5, green));
+  c *= mix(vec3(1.0), vec3(0.88, 0.94, 1.0), green);
+  c *= vec3(1.025, 1.0, 0.955);
+  c = mix(c, c * c * (3.0 - 2.0 * c), 0.22);
+  return clamp(c * 0.955 + 0.022, 0.0, 1.0);
+}
 vec3 tonemap(vec3 x) {
   const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
   vec3 m = clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
-  return pow(m, vec3(1.0 / 2.2));
+  vec3 o = pow(m, vec3(1.0 / 2.2));
+  return uGrade > 0.0 ? mix(o, grade(o), uGrade) : o;
 }
 `;
 
@@ -113,6 +162,8 @@ uniform vec3 uLampCol[8];
 uniform float uWallH;
 uniform float uCut;
 uniform float uFog;
+uniform vec3 uHemiSky;
+uniform vec3 uHemiGround;
 out vec4 outColor;
 ${COMMON}
 
@@ -284,7 +335,7 @@ void main() {
   float ndl = dot(n, uSunDir);
   float lit = max(wrap > 0.0 ? (ndl + wrap) / (1.0 + wrap) : ndl, 0.0);
   float sh = lit > 0.0 ? shadowAt() : 0.0;
-  vec3 hemiOut = mix(vec3(0.30, 0.28, 0.22), vec3(0.46, 0.58, 0.78), n.y * 0.5 + 0.5);
+  vec3 hemiOut = mix(uHemiGround, uHemiSky, n.y * 0.5 + 0.5);
   vec3 hemiIn = mix(vec3(0.54, 0.49, 0.42), vec3(0.64, 0.62, 0.58), n.y * 0.5 + 0.5) * 0.68;
   float ao = roomAO(p);
   vec3 amb = mix(hemiOut, hemiIn, inHouse) * ao;
@@ -418,10 +469,12 @@ function vao(gl: WebGL2RenderingContext, data: Float32Array): { vao: WebGLVertex
 }
 
 /** `null` when the browser has no WebGL2 (the page then shows the plan and the room list only). */
-export function createEngine(canvas: HTMLCanvasElement, home: Home): Engine | null {
+export function createEngine(canvas: HTMLCanvasElement, home: Home, look: Look = 'classic'): Engine | null {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return null;
 
+  const L = LOOKS[look];
+  const SUN = L.sun;
   const scene = buildScene(home);
   const H = home.wallH;
   const main = compile(gl, MAIN_VS, MAIN_FS);
@@ -492,8 +545,9 @@ export function createEngine(canvas: HTMLCanvasElement, home: Home): Engine | nu
   const pad16 = (rects: number[][]) => [...rects.slice(0, 16).flat(), ...new Array(Math.max(0, 16 - rects.length) * 4).fill(0)];
   const lamps = [...scene.lamps, ...new Array(Math.max(0, 8 - scene.lamps.length)).fill({ pos: [0, -50, 0], color: [0, 0, 0] })].slice(0, 8);
   gl.useProgram(main);
-  gl.uniform3fv(u(main, 'uSunDir'), SUN);
-  gl.uniform3fv(u(main, 'uSunCol'), [3.1, 2.85, 2.45]);
+  gl.uniform3fv(u(main, 'uSunCol'), L.sunCol);
+  gl.uniform3fv(u(main, 'uHemiSky'), L.hemiSky);
+  gl.uniform3fv(u(main, 'uHemiGround'), L.hemiGround);
   gl.uniform4fv(u(main, 'uInside'), pad16(scene.inside));
   gl.uniform1i(u(main, 'uInsideN'), Math.min(16, scene.inside.length));
   gl.uniform4fv(u(main, 'uAO'), pad16(scene.ao));
@@ -503,9 +557,12 @@ export function createEngine(canvas: HTMLCanvasElement, home: Home): Engine | nu
   gl.uniform1f(u(main, 'uWallH'), H);
   gl.uniformMatrix4fv(u(main, 'uLightVP'), false, lightVP);
   gl.uniform1i(u(main, 'uShadow'), 0);
-  for (const p of [sky, glassProg]) {
+  for (const p of [main, sky, glassProg]) {
     gl.useProgram(p);
     gl.uniform3fv(u(p, 'uSunDir'), SUN);
+    gl.uniform3fv(u(p, 'uZenith'), L.zenith);
+    gl.uniform3fv(u(p, 'uHorizon'), L.horizon);
+    gl.uniform1f(u(p, 'uGrade'), L.grade);
   }
 
   let vp: Mat4 = new Float32Array(16);
