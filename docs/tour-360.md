@@ -6,21 +6,19 @@ por el enlace del pie («Ver el tour 360 de una casa»).
 
 ## Cómo está hecho
 
-- **Sin fotos ni modelos:** la casa se construye por código (cajas, cilindros y esferas) y se dibuja con **WebGL2 puro**, sin
-  dependencias nuevas. Sol desde el norte (la casa está en Argentina) con un mapa de sombras que se calcula una sola vez, oclusión
-  suave en los rincones, pisos, azulejos, pasto y agua procedurales, cielo con nubes y tono fílmico.
-- `lib/tour360/house.ts` — los datos que comparten la escena 3D y el plano: ambientes, paredes, aberturas, pileta, puntos de vista,
-  puertas (`LINKS`), recorrido entre ambientes (`route`) y puntos de detalle. Ningún texto: todo sale de `messages/*.json`
-  (`tour360.*`, `tour360Meta.*`).
-- `components/tour360/scene.ts` — la casa en triángulos (paredes cortadas por sus aberturas, muebles, jardín, pileta).
-- `components/tour360/engine.ts` — el renderizador. Se carga solo al tocar «Entrar a la casa» (`import()`), así la página pesa poco.
-- `components/tour360/Tour360.tsx` — el visor: arrastrar (o flechas) para mirar, pellizcar o Ctrl+rueda para acercar (la rueda sola
-  acerca solo en pantalla completa, para no robarle el scroll a la página), círculos en las puertas que **caminan** al otro
-  ambiente pasando por las puertas, puntos «i» con detalles, plano con la posición y hacia dónde se mira, lista de ambientes
-  (el camino del teclado), «Girar sola» (apagado al empezar), pantalla completa.
-- `components/tour360/FloorPlan.tsx` — el plano en SVG, dibujado con los mismos datos.
-- Portada: `public/tour-360/poster.webp`, renderizada con el mismo motor: `node scripts/tour360-poster.mjs`. **Si cambia la casa
-  o el motor, se vuelve a correr.**
+- La casa y el visor son los mismos del portal de propiedades (`docs/portal.md`): Casa Aurora es `lib/homes/houses/aurora.ts` y
+  la página usa `HomeViewer` (`components/homes/`) con un solo modo, el recorrido 360°. Los textos compartidos del visor salen de
+  `homes.*`; el título, la nota de portada y los nombres de los ambientes, de `tour360.*`.
+- **Sin fotos ni modelos:** la casa se construye por código y se dibuja con **WebGL2 puro**, sin dependencias nuevas. Sol desde el
+  norte (la casa está en Argentina) con un mapa de sombras que se calcula una sola vez, oclusión suave en los rincones, pisos,
+  azulejos, pasto y agua procedurales, cielo con nubes y tono fílmico. El renderizador se carga solo al tocar «Entrar a la casa».
+- El visor: arrastrar (o flechas) para mirar, pellizcar o Ctrl+rueda para acercar (la rueda sola acerca solo en pantalla completa,
+  para no robarle el scroll a la página), círculos en las puertas que **caminan** al otro ambiente pasando por las puertas, puntos
+  «i» con detalles, plano con la posición y hacia dónde se mira, lista de ambientes (el camino del teclado), «Girar sola» (apagado
+  al empezar), pantalla completa.
+- Portada: `public/tour-360/poster.webp`, renderizada con el mismo motor: `node scripts/homes-stills.mjs aurora`. **Si cambia la
+  casa o el motor, se vuelve a correr.**
+- Pruebas: `tests/tour360.test.ts` (lo propio de esta página) y `tests/homes.test.ts` (lo que cumple toda casa).
 
 ## Reglas que cumple
 

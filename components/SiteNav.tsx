@@ -21,15 +21,37 @@ export const siteHref = (locale: Locale, search: string) => `${BASE_PATH}/${loca
 /** The 360 tour demo (`/<locale>/tour-360/`), with the same query as a link to the home. */
 export const tour360Href = (locale: Locale, search: string) => `${BASE_PATH}/${locale}/tour-360/${siteSearch(locale, search)}`;
 
+/** A page of the demo property portal (`/<locale>/propiedades/…`), with the same query as a link to the home. */
+export const portalHref = (locale: Locale, search: string, path = '') => `${BASE_PATH}/${locale}/propiedades/${path}${siteSearch(locale, search)}`;
+
 /**
  * The top row of every page (lote B1). On the home: the site's name and the languages. On the demo (`/demo/`) and the
  * 360 tour (`/tour-360/`): «Ir al sitio» and the languages. Language links keep what the link from Eclipse carried
  * (`cleanSearch`), and stay on the same page.
  */
-export function SiteNav({ locale, locales, page, text }: { locale: Locale; locales: readonly Locale[]; page: 'site' | 'demo' | 'tour360'; text: SiteNavText }) {
+export function SiteNav({
+  locale,
+  locales,
+  page,
+  portalPath = '',
+  text,
+}: {
+  locale: Locale;
+  locales: readonly Locale[];
+  page: 'site' | 'demo' | 'tour360' | 'portal';
+  /** On the portal: the page under `/propiedades/` («subastas/», «aurora/»), so the languages stay on it. */
+  portalPath?: string;
+  text: SiteNavText;
+}) {
   const search = useSearch();
   const href = (l: Locale) =>
-    page === 'demo' ? `${BASE_PATH}/${l}/demo/${cleanSearch(l, search)}` : page === 'tour360' ? tour360Href(l, search) : siteHref(l, search);
+    page === 'demo'
+      ? `${BASE_PATH}/${l}/demo/${cleanSearch(l, search)}`
+      : page === 'tour360'
+        ? tour360Href(l, search)
+        : page === 'portal'
+          ? portalHref(l, search, portalPath)
+          : siteHref(l, search);
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -93,6 +115,31 @@ export function Tour360Link({ locale, className, children }: { locale: Locale; c
   const search = useSearch();
   return (
     <a href={tour360Href(locale, search)} className={className}>
+      {children}
+    </a>
+  );
+}
+
+/** A link inside the demo property portal (`/<locale>/propiedades/<path>`), keeping what the link from Eclipse carried. */
+export function PortalLink({
+  locale,
+  path = '',
+  hash,
+  className,
+  children,
+  current,
+}: {
+  locale: Locale;
+  path?: string;
+  /** A place in the page («subasta»), after the query. */
+  hash?: string;
+  className?: string;
+  children: ReactNode;
+  current?: boolean;
+}) {
+  const search = useSearch();
+  return (
+    <a href={`${portalHref(locale, search, path)}${hash ? `#${hash}` : ''}`} className={className} aria-current={current ? 'page' : undefined}>
       {children}
     </a>
   );

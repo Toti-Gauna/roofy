@@ -161,7 +161,8 @@
       "label": "Footer",
       "note": "Eclipse test site. Not listed in search engines yet."
     },
-    "tour360Link": "See the 360 tour of a house"
+    "tour360Link": "See the 360 tour of a house",
+    "portalLink": "3D property portal (demo)"
   },
   "languages": {
     "label": "Language",
@@ -1380,27 +1381,10 @@
     "demoNote": "Casa Aurora is a fictional house, rebuilt in 3D for this demo. For a real property, the tour is made from 360 photos of each room.",
     "viewer": {
       "label": "360 tour of Casa Aurora",
-      "enter": "Step inside",
-      "loading": "Getting the house ready…",
       "coverNote": "Five rooms, the patio and the pool. Look around and move from one to the next.",
-      "unsupported": "This browser can’t show the 3D view. You can still see the floor plan.",
-      "lost": "The view closed. Step inside again to keep going.",
-      "hint": "Drag to look around · Tap the circles to change rooms",
-      "hintKeys": "Keyboard: arrows to turn, + and − to zoom",
-      "rooms": "Rooms",
-      "left": "Turn left",
-      "right": "Turn right",
-      "zoomIn": "Zoom in",
-      "zoomOut": "Zoom out",
-      "auto": "Turn on its own",
-      "fullscreen": "Full screen",
-      "exitFullscreen": "Exit full screen",
-      "plan": "Show the floor plan",
-      "close": "Close the detail",
       "goTo": "Go to {room}",
       "arrived": "You’re in: {room}.",
-      "canvas": "360 view: {room}. Drag or use the arrow keys to look around.",
-      "open": "See detail: {title}"
+      "canvas": "360 view: {room}. Drag or use the arrow keys to look around."
     },
     "rooms": {
       "living": "Living room",
@@ -1408,32 +1392,6 @@
       "dormitorio": "Bedroom",
       "bano": "Bathroom",
       "patio": "Patio and pool"
-    },
-    "info": {
-      "ventanal": {
-        "title": "Window to the patio",
-        "text": "4.5 m of sliding glass: the living room opens fully onto the deck."
-      },
-      "piso": {
-        "title": "Oak floors",
-        "text": "Natural wood boards in the living room and the bedroom."
-      },
-      "isla": {
-        "title": "Kitchen island",
-        "text": "Stone top that runs down the sides, with storage underneath."
-      },
-      "placard": {
-        "title": "Built-in closet",
-        "text": "3.5 m wall to wall, up to the ceiling."
-      },
-      "ducha": {
-        "title": "Walk-in shower",
-        "text": "Level floor, glass screen and a high window."
-      },
-      "pileta": {
-        "title": "Pool",
-        "text": "6 × 3.2 m, with a sun deck and a wooden deck by the house."
-      }
     },
     "sheet": {
       "label": "Property details",
@@ -1482,6 +1440,442 @@
       "message": "Hi, I saw the 360 tour demo from Eclipse for real estate and I want tours like this for my listings.",
       "note": "The 360 tour has no published price yet: we’ll send it to you on WhatsApp.",
       "demo": "See the system demo"
+    },
+    "portalLink": "See more properties in 3D"
+  },
+  "homes": {
+    "viewer": {
+      "label": "3D view of {home}",
+      "enter": "Step inside",
+      "loading": "Getting the house ready…",
+      "coverNote": "See every room in 360°, the model without its roof, or draw your own walk on the floor plan.",
+      "unsupported": "This browser can't show the 3D view. You can still see the full floor plan below.",
+      "lost": "The view closed. Step inside again to keep going.",
+      "hint": "Drag to look around · Tap the circles to move between rooms",
+      "hintKeys": "Keyboard: arrows to turn, + and − to zoom",
+      "rooms": "Rooms",
+      "left": "Turn left",
+      "right": "Turn right",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "auto": "Turn on its own",
+      "fullscreen": "Full screen",
+      "exitFullscreen": "Exit full screen",
+      "plan": "Show the floor plan",
+      "close": "Close the detail",
+      "goTo": "Go to {room}",
+      "arrived": "You're in the {room}.",
+      "canvas": "360 view of the {room}. Drag or use the arrows to look around.",
+      "open": "See detail: {title}",
+      "demoBadge": "Demo"
+    },
+    "modes": {
+      "label": "How to see it",
+      "tour": "360° tour",
+      "model": "3D model",
+      "walk": "Plan and walkthrough"
+    },
+    "model": {
+      "enter": "See the model",
+      "hint": "Drag to turn the model · Tap a room to step inside",
+      "reset": "Reframe"
+    },
+    "walk": {
+      "hint": "The walk goes at 1.5 m high, like a person · Pause it to look around",
+      "planLabel": "Floor plan to draw the walk on",
+      "suggested": "Suggested walk",
+      "clear": "Clear the walk",
+      "play": "Walk it",
+      "pause": "Pause",
+      "resume": "Keep going",
+      "restart": "Walk it again",
+      "edit": "Change the walk",
+      "step": "Take a step",
+      "eye": "1.5 m",
+      "cut": "The walk can't go through walls: we cut it where it hit one. Go through the doors.",
+      "empty": "Draw a line on the plan with your finger or mouse, from one room to another, or use the suggested walk.",
+      "length": "A {m} m walk, at 1.5 m high.",
+      "done": "You reached the end of the walk."
+    },
+    "kinds": {
+      "living": "Living room",
+      "comedor": "Dining room",
+      "cocina": "Kitchen",
+      "dormitorio": "Bedroom",
+      "bano": "Bathroom",
+      "toilette": "Powder room",
+      "pasillo": "Hallway",
+      "patio": "Patio",
+      "balcon": "Balcony",
+      "galeria": "Porch",
+      "jardin": "Garden",
+      "estudio": "Study"
+    },
+    "numbered": "{room} {n}",
+    "main": "Main {roomLower}",
+    "plan": {
+      "title": "Full floor plan of {home}",
+      "area": "{m} m²",
+      "size": "{w} × {d} m",
+      "meters": "{m} m"
+    },
+    "info": {
+      "aurora": {
+        "ventanal": {
+          "title": "Window wall to the patio",
+          "text": "4.5 m of sliding glass: the living room opens fully onto the deck."
+        },
+        "piso": {
+          "title": "Oak floor",
+          "text": "Natural wood boards in the living room and the bedroom."
+        },
+        "isla": {
+          "title": "Kitchen island",
+          "text": "A stone counter that runs down the sides, with storage below."
+        },
+        "placard": {
+          "title": "Built-in closet",
+          "text": "3.5 m from wall to wall, up to the ceiling."
+        },
+        "ducha": {
+          "title": "Walk-in shower",
+          "text": "Level floor, glass screen and a high window."
+        },
+        "pileta": {
+          "title": "Pool",
+          "text": "6 × 3.2 m, with a sun deck and a wooden deck by the house."
+        }
+      },
+      "mirador": {
+        "vista": {
+          "title": "River view",
+          "text": "Eighth floor with a north balcony: the river ahead and the low city."
+        },
+        "integrada": {
+          "title": "Open kitchen",
+          "text": "Open to the living room, with the table by the window."
+        },
+        "placard": {
+          "title": "Built-in closet",
+          "text": "2.4 m, floor to ceiling."
+        },
+        "banera": {
+          "title": "Bathtub",
+          "text": "Full bathroom with a tub and a window to the back."
+        }
+      },
+      "limonero": {
+        "techos": {
+          "title": "3 m ceilings",
+          "text": "Old-house height, with the light from the patio."
+        },
+        "pinotea": {
+          "title": "Pine floor",
+          "text": "The original wood, sanded and sealed."
+        },
+        "limonero": {
+          "title": "The lemon tree",
+          "text": "In the tiled patio, with morning sun."
+        },
+        "parrilla": {
+          "title": "Grill",
+          "text": "Brick, against the party wall, with room for the table."
+        }
+      },
+      "alamos": {
+        "galeria": {
+          "title": "Porch",
+          "text": "A 9.5 m covered porch joining the living and dining rooms to the garden."
+        },
+        "parrilla": {
+          "title": "Grill",
+          "text": "Under the porch, with a chimney and room for a long table."
+        },
+        "isla": {
+          "title": "Island",
+          "text": "A kitchen with a 1.5 m island and two counters."
+        },
+        "suite": {
+          "title": "En-suite bathroom",
+          "text": "With a tub, just for the main bedroom."
+        },
+        "pileta": {
+          "title": "Pool",
+          "text": "10 × 4 m, between poplars."
+        }
+      }
+    }
+  },
+  "portalMeta": {
+    "title": "Properties in 3D (demo) · Eclipse for real estate",
+    "description": "A property portal where every listing has a 360° tour, a 3D model, the full floor plan and a walk you draw yourself. With live auctions. A demo with fictitious properties."
+  },
+  "auctionsMeta": {
+    "title": "Live auctions (demo) · Eclipse for real estate",
+    "description": "Live property auctions, with the house in 3D and the full floor plan. A simulation with fictitious bidders."
+  },
+  "portal": {
+    "skip": "Skip to content",
+    "toSite": "Go to the site",
+    "brand": "Eclipse",
+    "brandSub": "properties",
+    "nav": {
+      "label": "Portal",
+      "all": "Properties",
+      "auctions": "Auctions"
+    },
+    "demoBadge": "Demo",
+    "demoNote": "Demo: the properties, the agency and the bidders are fictitious. The pictures come from the 3D model. No data is sent.",
+    "hero": {
+      "label": "Property portal",
+      "title": "Homes you can <em>walk through</em> before you visit.",
+      "lead": "Every listing has a 360° tour, a 3D model, the full floor plan with measurements and a walk you draw yourself. And auctions, live."
+    },
+    "filters": {
+      "label": "Filter properties",
+      "op": "Listing",
+      "type": "Type",
+      "rooms": "Rooms",
+      "sort": "Sort",
+      "all": "All",
+      "allTypes": "All",
+      "anyRooms": "Any",
+      "roomsMin": "{n}+",
+      "sortFeatured": "Featured",
+      "sortArea": "Largest",
+      "sortRooms": "Most rooms",
+      "results": "{n, plural, one {# property} other {# properties}}",
+      "empty": "No properties match those filters.",
+      "reset": "See all"
+    },
+    "op": {
+      "venta": "For sale",
+      "alquiler": "For rent",
+      "subasta": "Auction"
+    },
+    "type": {
+      "casa": "House",
+      "departamento": "Apartment",
+      "ph": "PH"
+    },
+    "card": {
+      "photo": "Photo",
+      "plan": "Plan",
+      "view": "See property",
+      "photoAlt": "{name}: image of the 3D model",
+      "planAlt": "Floor plan of {name}",
+      "tour": "360° tour",
+      "model": "3D model",
+      "fullPlan": "Floor plan",
+      "live": "Live auction",
+      "perMonth": "/ month",
+      "expensas": "+ {amount} building fees",
+      "base": "Opening bid {amount}"
+    },
+    "facts": {
+      "covered": "{n} m² indoor",
+      "semi": "{n} m² semi-covered",
+      "lot": "{n} m² lot",
+      "total": "{n} m² total",
+      "ambientes": "{n, plural, one {# room} other {# rooms}}",
+      "dormitorios": "{n, plural, one {# bedroom} other {# bedrooms}}",
+      "banos": "{n, plural, one {# bathroom} other {# bathrooms}}",
+      "toilettes": "{n, plural, one {# powder room} other {# powder rooms}}",
+      "cocheras": "{n, plural, one {# parking space} other {# parking spaces}}",
+      "new": "Brand new",
+      "age": "{n} years old",
+      "orientation": "Facing {o}"
+    },
+    "orientation": {
+      "N": "north",
+      "S": "south",
+      "E": "east",
+      "O": "west",
+      "NE": "northeast",
+      "NO": "northwest",
+      "SE": "southeast",
+      "SO": "southwest"
+    },
+    "features": {
+      "pileta": "Pool",
+      "deck": "Wooden deck",
+      "cocinaIntegrada": "Open kitchen",
+      "placard": "Built-in closet",
+      "luminoso": "Very bright",
+      "jardin": "Garden",
+      "balcon": "Balcony",
+      "vistaRio": "River view",
+      "banera": "Bathtub",
+      "amenities": "Building amenities",
+      "seguridad": "24 h security",
+      "patio": "Patio",
+      "parrilla": "Grill",
+      "techosAltos": "High ceilings",
+      "pinotea": "Pine floor",
+      "sinExpensas": "No building fees",
+      "reciclado": "Renovated",
+      "galeria": "Covered porch",
+      "suite": "En-suite bedroom",
+      "cocinaIsla": "Kitchen island"
+    },
+    "why": {
+      "section": "Why this portal",
+      "title": "A listing you can <em>walk through</em>.",
+      "items": {
+        "tour": {
+          "name": "360° tour",
+          "text": "Every room to look around with a finger, and from one to the next through the doors."
+        },
+        "model": {
+          "name": "3D model",
+          "text": "The house without its roof, to get the layout at a glance."
+        },
+        "plan": {
+          "name": "Full floor plan",
+          "text": "With measurements, each room's area, doors, windows and furniture."
+        },
+        "walk": {
+          "name": "Draw your walk",
+          "text": "One line on the plan and the camera walks it at 1.5 m high."
+        },
+        "auction": {
+          "name": "Live auctions",
+          "text": "Real-time bids, with the house in 3D right there."
+        }
+      }
+    },
+    "auctionsBanner": {
+      "title": "Live auctions",
+      "text": "Walk through the house in 3D and bid from your phone. Every last-minute bid adds time.",
+      "cta": "See the auctions"
+    },
+    "listing": {
+      "back": "Back to the properties",
+      "breadcrumb": "Breadcrumb",
+      "viewer": "Walk through it",
+      "sheet": "Fact sheet",
+      "description": "Description",
+      "plan": "Full floor plan",
+      "planNote": "Approximate inner measurements. The plan comes from the same model as the 3D view.",
+      "roomsTable": "Rooms and measurements",
+      "room": "Room",
+      "size": "Size",
+      "area": "Area",
+      "features": "Features",
+      "gallery": "Images",
+      "galleryNote": "Images of the 3D model.",
+      "price": "Price",
+      "publisher": "Listed by",
+      "agency": "Lumen Properties",
+      "agencyNote": "Fictitious agency · Demo",
+      "contactNote": "In this demo no inquiries or bids are sent.",
+      "cta": "I want a portal like this",
+      "ctaMessage": "Hi, I saw the demo 3D property portal of Eclipse for real estate and I want one like it for my agency.",
+      "others": "Other properties",
+      "shots": {
+        "exterior": "The house from the garden",
+        "living": "Living room",
+        "cocina": "Kitchen",
+        "dormitorio": "Bedroom",
+        "maqueta": "3D model",
+        "balcon": "The view from the balcony",
+        "patio": "The patio",
+        "galeria": "The porch"
+      }
+    },
+    "listings": {
+      "aurora": {
+        "name": "Aurora House",
+        "barrio": "Lomas del Sol",
+        "title": "One-bedroom house with pool and deck",
+        "description": "One floor, L-shaped, with the living room and the kitchen open to the patio. The 4.5 m sliding window opens onto the wooden deck and the pool, with sun from the north all day. A bedroom with a built-in closet and a bathroom with a level shower."
+      },
+      "mirador": {
+        "name": "Mirador Apartment",
+        "barrio": "Puerto Lumen",
+        "title": "Brand-new 2-bedroom with a river-view balcony",
+        "description": "Eighth floor, at the front. A living room with an open kitchen and a full-width balcony facing the river. Two quiet bedrooms at the back and a full bathroom with a tub. A new building with amenities and security."
+      },
+      "limonero": {
+        "name": "Limonero PH",
+        "barrio": "Villa Naranjos",
+        "title": "Renovated PH with a patio, lemon tree and grill",
+        "description": "A PH at the front of the lot, with no building fees. Living room and kitchen to the street, with 3 m ceilings and the original pine floor. In the middle, a tiled patio with a lemon tree and a grill; at the back, the two bedrooms and the bathroom."
+      },
+      "alamos": {
+        "name": "Los Álamos House",
+        "barrio": "Los Álamos",
+        "title": "Family house with a porch, grill and pool",
+        "description": "For a family: living room, dining room and a kitchen with an island in a row, open to a 9.5 m porch with a grill. Three bedrooms, the main one en suite. A garden with a 10 × 4 m pool between poplars."
+      }
+    },
+    "auction": {
+      "title": "Live auction",
+      "lead": "Bid from your phone. If someone bids in the last half minute, time is added: nobody wins by a second.",
+      "simNote": "Simulation: the other bidders are fictitious and your bid isn't sent to anyone.",
+      "enter": "Enter the room",
+      "base": "Opening bid",
+      "current": "Current bid",
+      "minNext": "Next bid",
+      "bid": "Bid {amount}",
+      "timeLeft": "Ends in",
+      "extended": "Last-minute bid: {s} seconds were added.",
+      "leading": "You're winning",
+      "outbid": "{name} outbid you",
+      "you": "You",
+      "bidder": "Bidder {n}",
+      "reserveMet": "Reserve price reached",
+      "reserveNot": "Reserve price not reached yet",
+      "watchers": "{n} people in the room",
+      "history": "Bids",
+      "noBids": "No bids yet. The first one can be the opening bid.",
+      "sent": "Your {amount} bid is in (simulation).",
+      "newBid": "{name} bid {amount}.",
+      "wonTitle": "You won the auction",
+      "won": "The property is yours for {amount} (simulation).",
+      "lostTitle": "Auction over",
+      "lost": "{name} won it for {amount}.",
+      "noSaleTitle": "Ended with no sale",
+      "noSale": "The reserve price wasn't reached.",
+      "again": "Simulate again",
+      "ago": "{s} s ago",
+      "justNow": "just now",
+      "rules": {
+        "label": "How it works",
+        "increment": "Each bid adds at least {amount}.",
+        "extend": "A bid in the last {s} seconds puts the clock back to {s} seconds.",
+        "reserve": "There's a reserve price: if it isn't reached, there's no sale."
+      }
+    },
+    "auctions": {
+      "label": "Auctions",
+      "title": "Live auctions, with the house <em>in 3D</em>.",
+      "lead": "Before bidding, you walk through the property, check the plan and draw your own walk. Then the room: current bid, time left and how many are watching.",
+      "steps": {
+        "label": "How it works",
+        "look": {
+          "name": "Walk through it",
+          "text": "360° tour, 3D model and full floor plan, from your phone."
+        },
+        "room": {
+          "name": "Enter the room",
+          "text": "See the current bid, the clock and the reserve price."
+        },
+        "bid": {
+          "name": "Bid",
+          "text": "Each bid adds at least the increment. At the last minute, time is added."
+        }
+      },
+      "go": "Go to the auction",
+      "live": "Live · simulation"
+    },
+    "agencies": {
+      "title": "Want a portal like this for <em>your agency</em>?",
+      "text": "Your properties with a 360° tour, model, plan and auctions. Message us and we'll tell you how it's built.",
+      "whatsapp": "Message us on WhatsApp",
+      "message": "Hi, I saw the demo 3D property portal of Eclipse for real estate and I want one like it for my agency.",
+      "demo": "See the system demo",
+      "tour": "See the 360 tour"
     }
   }
 }

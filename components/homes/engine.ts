@@ -1,11 +1,12 @@
-import { HOUSE_BOUNDS, WALL_H, WALL_T } from '@/lib/tour360/house';
-import { forward, invert, lookAt, multiply, normalize, ortho, perspective, transform, type Mat4, type Vec3 } from './math';
+import { forward, invert, lookAt, multiply, normalize, ortho, perspective, transform, type Mat4, type Vec3 } from '@/lib/homes/math';
+import type { Home } from '@/lib/homes/model';
 import { buildScene, STRIDE } from './scene';
 
 /**
- * The tour's renderer: raw WebGL2, no library (the repo takes no new dependency). One static sun shadow map (rendered
- * once), soft corner occlusion inside the rooms, procedural floors, tiles, grass and water, a sky with the sun to the
- * north, and filmic tone mapping. It is loaded only when the visitor enters the house (`import()` from Tour360.tsx).
+ * The homes' renderer: raw WebGL2, no library (the repo takes no new dependency). Static sun shadow maps (one with the
+ * roof, one without it for the cut-away model), soft corner occlusion inside the rooms, procedural floors, tiles, grass,
+ * façades and water, a sky with the sun to the north, and filmic tone mapping. Any `Home` of `lib/homes` draws with it.
+ * It is loaded only when the visitor asks for 3D (`import()`), so the pages stay light.
  */
 
 export interface Camera {
@@ -19,9 +20,14 @@ export interface Camera {
   fov: number;
 }
 
+export interface RenderOptions {
+  /** The cut-away model: no roof (and nothing above the home), the sun inside the rooms. */
+  cutaway?: boolean;
+}
+
 export interface Engine {
   /** Draws a frame; `time` in seconds moves the water. */
-  render(cam: Camera, time: number): void;
+  render(cam: Camera, time: number, opts?: RenderOptions): void;
   /** Matches the drawing buffer to the canvas's CSS size (capped at 2× pixel density). */
   resize(): void;
   /** Where a world point falls on the canvas, in CSS pixels, and whether it is in front of the camera. */
@@ -98,10 +104,15 @@ uniform vec3 uEye;
 uniform float uTime;
 uniform float uExposure;
 uniform float uTexel;
-uniform vec4 uRooms[3];
-uniform vec3 uLampPos[4];
-uniform vec3 uLampCol[4];
-uniform vec4 uHouse;
+uniform vec4 uInside[16];
+uniform int uInsideN;
+uniform vec4 uAO[16];
+uniform int uAON;
+uniform vec3 uLampPos[8];
+uniform vec3 uLampCol[8];
+uniform float uWallH;
+uniform float uCut;
+uniform float uFog;
 out vec4 outColor;
 ${COMMON}
 
@@ -115,23 +126,28 @@ float shadowAt() {
 }
 
 float inside(vec3 p) {
-  bool a = p.x > uHouse.x && p.x < uHouse.z && p.z > 0.0 && p.z < 5.2;
-  bool b = p.x > 0.0 && p.x < 7.6 && p.z >= 5.2 && p.z < uHouse.w;
-  return (a || b) && p.y < ${(WALL_H + 0.02).toFixed(2)} ? 1.0 : 0.0;
+  if (p.y > uWallH + 0.02 || p.y < -0.2) return 0.0;
+  for (int i = 0; i < 16; i++) {
+    if (i >= uInsideN) break;
+    vec4 r = uInside[i];
+    if (p.x > r.x - 0.08 && p.x < r.z + 0.08 && p.z > r.y - 0.08 && p.z < r.w + 0.08) return 1.0;
+  }
+  return 0.0;
 }
 
 float roomAO(vec3 p) {
-  for (int i = 0; i < 3; i++) {
-    vec4 r = uRooms[i];
-    if (p.x > r.x - 0.09 && p.x < r.z + 0.09 && p.z > r.y - 0.09 && p.z < r.w + 0.09 && p.y < ${(WALL_H + 0.02).toFixed(2)}) {
+  for (int i = 0; i < 16; i++) {
+    if (i >= uAON) break;
+    vec4 r = uAO[i];
+    if (p.x > r.x - 0.09 && p.x < r.z + 0.09 && p.z > r.y - 0.09 && p.z < r.w + 0.09 && p.y < uWallH + 0.02 && p.y > -0.2) {
       float dx = max(min(p.x - r.x, r.z - p.x), 0.0);
       float dz = max(min(p.z - r.y, r.w - p.z), 0.0);
-      float d0 = max(p.y, 0.0), d1 = max(${WALL_H.toFixed(2)} - p.y, 0.0);
+      float d0 = max(p.y, 0.0), d1 = max(uWallH - p.y, 0.0);
       const float R = 0.6;
       float ex = 1.0 - clamp(dx / R, 0.0, 1.0), ez = 1.0 - clamp(dz / R, 0.0, 1.0);
       float e0 = 1.0 - clamp(d0 / R, 0.0, 1.0), e1 = 1.0 - clamp(d1 / R, 0.0, 1.0);
       ex *= ex; ez *= ez; e0 *= e0; e1 *= e1;
-      float occ = 0.6 * ex * ez + ex * e0 + ez * e0 + 0.6 * (ex * e1 + ez * e1);
+      float occ = 0.6 * ex * ez + ex * e0 + ez * e0 + 0.6 * (ex * e1 + ez * e1) * (1.0 - uCut);
       return clamp(1.0 - 0.5 * occ, 0.45, 1.0);
     }
   }
@@ -220,9 +236,32 @@ void main() {
   } else if (m == 12) {
     col *= 0.62 + 0.7 * noise(p.xz * 5.0 + p.y * 7.0);
     wrap = 0.45;
+  } else if (m == 14) {
+    // Façades of the buildings around: floors of windows, some lit.
+    vec2 q = planeUV(p, n);
+    if (abs(n.y) < 0.5) {
+      vec2 cell = floor(q / vec2(1.8, 2.9));
+      vec2 f = fract(q / vec2(1.8, 2.9));
+      float win = step(0.18, f.x) * step(f.x, 0.82) * step(0.28, f.y) * step(f.y, 0.86);
+      float h = hash(cell + floor(p.xz * 0.05));
+      vec3 glassCol = mix(vec3(0.16, 0.2, 0.25), vec3(0.32, 0.4, 0.48), h);
+      col = mix(col * (0.9 + 0.12 * hash(cell * 0.37)), glassCol, win);
+      specK = win * 0.4;
+      gloss = 120.0;
+      env = win * 0.18;
+    } else col *= 0.85;
+  } else if (m == 15) {
+    vec2 q = planeUV(p, n);
+    vec2 size = vec2(0.3, 0.3);
+    col *= 0.86 + 0.2 * hash(floor(q / size));
+    col *= mix(0.62, 1.0, lines(q, size, 0.008));
+    specK = 0.05;
+  } else if (m == 16) {
+    vec2 q = planeUV(p, n);
+    col *= 0.9 + 0.14 * (fbm(q * 1.5) - 0.5) + 0.06 * (noise(q * 30.0) - 0.5);
   }
 
-  float inHouse = inside(p);
+  float inHouse = inside(p) * (1.0 - uCut);
 
   if (m == 4) {
     // Water: moving normals, the sky's reflection on top, the pool's teal below, the sun's glints.
@@ -251,7 +290,7 @@ void main() {
   vec3 amb = mix(hemiOut, hemiIn, inHouse) * ao;
 
   vec3 lamps = vec3(0.0);
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 8; i++) {
     vec3 d = uLampPos[i] - p;
     float dist = length(d);
     float att = 1.0 / (1.0 + dist * dist * 3.0);
@@ -265,20 +304,15 @@ void main() {
   vec3 c = col * (uSunCol * lit * sh + amb + lamps) + spec + envCol * env * (0.25 + 0.75 * F);
 
   if (m == 10) {
-    // The mirror: the reflected ray meets the bathroom's west wall (tiles to 1.2 m, the door, the ceiling).
+    // A mirror: what it shows is the room in soft focus (warm walls, the ceiling above, the floor below).
     vec3 r = reflect(-V, n);
-    float t = (5.08 - p.x) / min(r.x, -0.01);
-    vec3 hp = p + r * t;
-    vec3 wc = vec3(0.83, 0.78, 0.71) * 0.36;
-    if (hp.y < 1.2) wc = vec3(0.78, 0.75, 0.7) * 0.34 * mix(0.75, 1.0, lines(vec2(hp.z, hp.y), vec2(0.3, 0.1), 0.004));
-    if (hp.y > ${WALL_H.toFixed(2)}) wc = vec3(0.86, 0.85, 0.82) * 0.3;
-    if (hp.z > 5.6 && hp.z < 6.4 && hp.y < 2.1) wc = vec3(0.5, 0.36, 0.24) * 0.3;
-    if (hp.z < 5.68 && hp.y < 2.05 && hp.z > 5.27) wc = vec3(0.6, 0.45, 0.3) * 0.32;
-    c = wc * mix(1.0, 0.8, smoothstep(5.27, 9.3, hp.z)) + vec3(0.06) * F;
+    vec3 wc = mix(vec3(0.27, 0.24, 0.2), vec3(0.34, 0.33, 0.31), smoothstep(-0.25, 0.45, r.y));
+    wc *= 0.82 + 0.3 * fbm(vec2(atan(r.z, r.x) * 2.0, r.y * 3.0));
+    c = wc + vec3(0.06) * F;
   }
 
   float dist = length(uEye - p);
-  c = mix(c, skyColor(normalize(vec3(p.x - uEye.x, 0.02, p.z - uEye.z))) * 0.85, (1.0 - exp(-max(dist - 18.0, 0.0) * 0.02)) * (1.0 - inHouse));
+  c = mix(c, skyColor(normalize(vec3(p.x - uEye.x, 0.02, p.z - uEye.z))) * 0.85, (1.0 - exp(-max(dist - uFog, 0.0) * 0.012)) * (1.0 - inHouse));
   outColor = vec4(tonemap(c * uExposure) + (hash(gl_FragCoord.xy) - 0.5) / 255.0, 1.0);
 }`;
 
@@ -384,76 +418,89 @@ function vao(gl: WebGL2RenderingContext, data: Float32Array): { vao: WebGLVertex
 }
 
 /** `null` when the browser has no WebGL2 (the page then shows the plan and the room list only). */
-export function createEngine(canvas: HTMLCanvasElement): Engine | null {
+export function createEngine(canvas: HTMLCanvasElement, home: Home): Engine | null {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return null;
 
-  const scene = buildScene();
+  const scene = buildScene(home);
+  const H = home.wallH;
   const main = compile(gl, MAIN_VS, MAIN_FS);
   const sky = compile(gl, SKY_VS, SKY_FS);
   const glassProg = compile(gl, MAIN_VS, GLASS_FS);
   const blobProg = compile(gl, MAIN_VS, BLOB_FS);
   const shadowProg = compile(gl, SHADOW_VS, SHADOW_FS);
   const opaque = vao(gl, scene.opaque);
+  const roof = vao(gl, scene.roof);
   const glass = vao(gl, scene.glass);
   const blobs = vao(gl, scene.blobs);
   const skyVao = gl.createVertexArray()!;
 
-  // ---- The sun's shadow map, rendered once: nothing in the house moves. ----
-  const SIZE = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE) as number);
-  const depth = gl.createTexture()!;
-  gl.bindTexture(gl.TEXTURE_2D, depth);
-  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SIZE, SIZE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
-  const fb = gl.createFramebuffer();
-  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0);
-  gl.drawBuffers([gl.NONE]);
-  gl.readBuffer(gl.NONE);
-
-  const center: Vec3 = [5.5, 1, -0.5];
-  const lightView = lookAt([center[0] + SUN[0] * 40, center[1] + SUN[1] * 40, center[2] + SUN[2] * 40], center);
+  // ---- The sun's shadow maps, rendered once: nothing in a home moves. ----
+  const sb = scene.shadowBox;
+  const center: Vec3 = [(sb.x0 + sb.x1) / 2, (sb.y0 + sb.y1) / 2, (sb.z0 + sb.z1) / 2];
+  const lightView = lookAt([center[0] + SUN[0] * 60, center[1] + SUN[1] * 60, center[2] + SUN[2] * 60], center);
   let [minX, minY, minZ, maxX, maxY, maxZ] = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
-  for (const x of [-4.5, 15.5]) for (const y of [-0.5, 6.5]) for (const z of [-11.5, 13]) {
+  for (const x of [sb.x0, sb.x1]) for (const y of [sb.y0, sb.y1]) for (const z of [sb.z0, sb.z1]) {
     const [lx, ly, lz] = transform(lightView, [x, y, z]);
     minX = Math.min(minX, lx); maxX = Math.max(maxX, lx);
     minY = Math.min(minY, ly); maxY = Math.max(maxY, ly);
     minZ = Math.min(minZ, lz); maxZ = Math.max(maxZ, lz);
   }
-  const lightVP = multiply(ortho(minX, maxX, minY, maxY, -maxZ - 1, -minZ + 1), lightView);
+  // Tall things (the city's towers, the roof) may cast from outside the box: the depth range reaches far toward the sun.
+  const lightVP = multiply(ortho(minX, maxX, minY, maxY, -maxZ - 80, -minZ + 1), lightView);
 
-  gl.viewport(0, 0, SIZE, SIZE);
-  gl.clear(gl.DEPTH_BUFFER_BIT);
-  gl.enable(gl.DEPTH_TEST);
-  gl.enable(gl.POLYGON_OFFSET_FILL);
-  gl.polygonOffset(2, 4);
-  gl.useProgram(shadowProg);
-  gl.uniformMatrix4fv(gl.getUniformLocation(shadowProg, 'uLightVP'), false, lightVP);
-  gl.bindVertexArray(opaque.vao);
-  gl.drawArrays(gl.TRIANGLES, 0, opaque.count);
-  gl.disable(gl.POLYGON_OFFSET_FILL);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
+  const shadowMap = (size: number, withRoof: boolean) => {
+    const tex = gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, size, size);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+    const fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tex, 0);
+    gl.drawBuffers([gl.NONE]);
+    gl.readBuffer(gl.NONE);
+    gl.viewport(0, 0, size, size);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.POLYGON_OFFSET_FILL);
+    gl.polygonOffset(2, 4);
+    gl.useProgram(shadowProg);
+    gl.uniformMatrix4fv(gl.getUniformLocation(shadowProg, 'uLightVP'), false, lightVP);
+    gl.bindVertexArray(opaque.vao);
+    gl.drawArrays(gl.TRIANGLES, 0, opaque.count);
+    if (withRoof) {
+      gl.bindVertexArray(roof.vao);
+      gl.drawArrays(gl.TRIANGLES, 0, roof.count);
+    }
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.deleteFramebuffer(fb);
+    return { tex, size };
+  };
+  const full = shadowMap(Math.min(4096, maxTex), true);
+  // The cut-away model's map is made the first time it is asked for.
+  let open: { tex: WebGLTexture; size: number } | null = null;
 
   // ---- Static uniforms. ----
   const u = (p: WebGLProgram, name: string) => gl.getUniformLocation(p, name);
-  const h = WALL_T / 2;
-  const aoRooms = [
-    [h, h, 11 - h, 5.2 - h], // living and kitchen read as one room: the wall between them is mostly open
-    ...scene.rooms.slice(2),
-  ];
+  const pad16 = (rects: number[][]) => [...rects.slice(0, 16).flat(), ...new Array(Math.max(0, 16 - rects.length) * 4).fill(0)];
+  const lamps = [...scene.lamps, ...new Array(Math.max(0, 8 - scene.lamps.length)).fill({ pos: [0, -50, 0], color: [0, 0, 0] })].slice(0, 8);
   gl.useProgram(main);
   gl.uniform3fv(u(main, 'uSunDir'), SUN);
   gl.uniform3fv(u(main, 'uSunCol'), [3.1, 2.85, 2.45]);
-  gl.uniform1f(u(main, 'uTexel'), 1 / SIZE);
-  gl.uniform4fv(u(main, 'uRooms'), aoRooms.flat());
-  gl.uniform3fv(u(main, 'uLampPos'), scene.lamps.flatMap((l) => l.pos));
-  gl.uniform3fv(u(main, 'uLampCol'), scene.lamps.flatMap((l) => l.color));
-  gl.uniform4fv(u(main, 'uHouse'), [HOUSE_BOUNDS.x0, HOUSE_BOUNDS.z0, HOUSE_BOUNDS.x1, HOUSE_BOUNDS.z1]);
+  gl.uniform4fv(u(main, 'uInside'), pad16(scene.inside));
+  gl.uniform1i(u(main, 'uInsideN'), Math.min(16, scene.inside.length));
+  gl.uniform4fv(u(main, 'uAO'), pad16(scene.ao));
+  gl.uniform1i(u(main, 'uAON'), Math.min(16, scene.ao.length));
+  gl.uniform3fv(u(main, 'uLampPos'), lamps.flatMap((l) => l.pos));
+  gl.uniform3fv(u(main, 'uLampCol'), lamps.flatMap((l) => l.color));
+  gl.uniform1f(u(main, 'uWallH'), H);
   gl.uniformMatrix4fv(u(main, 'uLightVP'), false, lightVP);
   gl.uniform1i(u(main, 'uShadow'), 0);
   for (const p of [sky, glassProg]) {
@@ -466,7 +513,7 @@ export function createEngine(canvas: HTMLCanvasElement): Engine | null {
   let height = 1;
 
   const isInside = (x: number, z: number, y: number) =>
-    y < WALL_H && ((x > 0 && x < 11 && z > 0 && z < 5.2) || (x > 0 && x < 7.6 && z >= 5.2 && z < 9.4));
+    y < H && y > -0.2 && scene.inside.some(([x0, z0, x1, z1]) => x > x0 - 0.1 && x < x1 + 0.1 && z > z0 - 0.1 && z < z1 + 0.1);
 
   return {
     resize() {
@@ -477,9 +524,12 @@ export function createEngine(canvas: HTMLCanvasElement): Engine | null {
       canvas.height = Math.round(height * dpr);
     },
 
-    render(cam, time) {
+    render(cam, time, opts = {}) {
+      const cut = !!opts.cutaway;
+      if (cut && !open) open = shadowMap(Math.min(2048, maxTex), false);
+      const map = cut && open ? open : full;
       const aspect = width / height;
-      const proj = perspective((cam.fov * Math.PI) / 180, aspect, 0.05, 200);
+      const proj = perspective((cam.fov * Math.PI) / 180, aspect, cut ? 0.3 : 0.05, cut ? 500 : 400);
       const f = forward(cam.yaw, cam.pitch);
       const eye: Vec3 = [cam.x, cam.y, cam.z];
       const view = lookAt(eye, [eye[0] + f[0], eye[1] + f[1], eye[2] + f[2]]);
@@ -487,7 +537,8 @@ export function createEngine(canvas: HTMLCanvasElement): Engine | null {
       const rot = new Float32Array(view);
       rot[12] = rot[13] = rot[14] = 0;
       const invVP = invert(multiply(proj, rot));
-      const exposure = isInside(cam.x, cam.z, cam.y) ? 1.0 : 0.82;
+      const inside = !cut && isInside(cam.x, cam.z, cam.y);
+      const exposure = inside ? 1.0 : 0.82;
 
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -502,13 +553,20 @@ export function createEngine(canvas: HTMLCanvasElement): Engine | null {
 
       gl.useProgram(main);
       gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, depth);
+      gl.bindTexture(gl.TEXTURE_2D, map.tex);
+      gl.uniform1f(u(main, 'uTexel'), 1 / map.size);
       gl.uniformMatrix4fv(u(main, 'uVP'), false, vp);
       gl.uniform3fv(u(main, 'uEye'), eye);
       gl.uniform1f(u(main, 'uTime'), time);
       gl.uniform1f(u(main, 'uExposure'), exposure);
+      gl.uniform1f(u(main, 'uCut'), cut ? 1 : 0);
+      gl.uniform1f(u(main, 'uFog'), cut ? Math.max(70, scene.fog) : scene.fog);
       gl.bindVertexArray(opaque.vao);
       gl.drawArrays(gl.TRIANGLES, 0, opaque.count);
+      if (!cut) {
+        gl.bindVertexArray(roof.vao);
+        gl.drawArrays(gl.TRIANGLES, 0, roof.count);
+      }
 
       gl.useProgram(sky);
       gl.uniformMatrix4fv(u(sky, 'uInvVP'), false, invVP);
@@ -533,7 +591,7 @@ export function createEngine(canvas: HTMLCanvasElement): Engine | null {
       gl.uniformMatrix4fv(u(glassProg, 'uVP'), false, vp);
       gl.uniform3fv(u(glassProg, 'uEye'), eye);
       gl.uniform1f(u(glassProg, 'uExposure'), exposure);
-      gl.uniform1f(u(glassProg, 'uEyeInside'), isInside(cam.x, cam.z, cam.y) ? 1 : 0);
+      gl.uniform1f(u(glassProg, 'uEyeInside'), inside ? 1 : 0);
       gl.bindVertexArray(glass.vao);
       gl.drawArrays(gl.TRIANGLES, 0, glass.count);
       gl.depthMask(true);
