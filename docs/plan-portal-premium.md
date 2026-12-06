@@ -1,8 +1,8 @@
 # Portal premium: crítica UX/UI y plan por olas (fase P)
 
 Plan P0, para aprobar por Ignacio (06/12/2026). Pedido: que el portal de propiedades (`/<idioma>/propiedades/`, sus avisos y
-subastas) sea estéticamente más premium y distinto, con motion graphics, cargas animadas por sección, gamificación y un
-«scroll world», revisando y haciendo propio cada componente. Parte del rediseño «Marfil y bosque» (PR #11) y no lo tira: lo
+subastas) sea estéticamente más premium y distinto, con motion graphics, cargas animadas por sección, gamificación, un
+«scroll world» y un video narrado de cada inmueble, revisando y haciendo propio cada componente. Parte del rediseño «Marfil y bosque» (PR #11) y no lo tira: lo
 lleva a otro nivel. La home, la demo de Lumen y `/tour-360/` quedan fuera salvo la ola opcional.
 
 Tres olas, una por modelo, cada una hecha de corrido por ese modelo y su esfuerzo (§6). En serie: casi todo toca
@@ -89,6 +89,10 @@ Severidad: **Alta** = frena la sensación premium o la conversión; **Media** = 
   regla que el hero de la home): ahí se avanza por pasos con botones.
 - **Un solo acento sólido por pantalla** (bosque en el portal). Táctiles ≥ 44 px, sin scroll horizontal a 360 px, teclado
   completo y contraste AA.
+- **Video:** nada se filma (método Kinetic Studio, `docs/video-factory.md`): la película sale del motor 3D propio y de una
+  línea de tiempo en pausa. Sello «Demo · datos ficticios» en cada cuadro, nunca arranca solo, empieza sin sonido, subtítulos y
+  transcripción en los tres idiomas, y la voz figura en los créditos como lo que es (grabada o sintética). Se toma el formato
+  del recorrido inmobiliario narrado, nunca el nombre, la marca ni la gráfica de un programa o canal existente.
 - **Sin dependencias nuevas:** GSAP (con ScrollTrigger, que viene en el mismo paquete) y el motor WebGL2 propio alcanzan;
   nada de Three.js, Lottie ni librerías de UI.
 - **Presupuesto:** LCP < 2,5 s en un celular medio; ≤ 170 KB de JS propio por página antes de abrir el 3D; 60 fps en escritorio y
@@ -97,7 +101,7 @@ Severidad: **Alta** = frena la sensación premium o la conversión; **Media** = 
 
 ---
 
-## 4. Las cuatro grandes piezas
+## 4. Las cinco grandes piezas
 
 ### 4.1 Motion graphics
 
@@ -154,6 +158,27 @@ imágenes fijas con su texto. Sin WebGL2, las imágenes. El mapa de resultados c
 
 ---
 
+### 4.5 Video narrado del inmueble
+
+Un video de cada propiedad en formato de recorrido inmobiliario narrado (la referencia que pidió Ignacio es el estilo
+«panorama inmobiliario»): una voz que presenta la casa mientras la cámara la recorre, con la edición de un programa de
+propiedades.
+
+- **Guion (≈ 60–75 s):** apertura aérea del barrio y la fachada → llegada y entrada → recorrido ambiente por ambiente, con
+  rótulos (ambiente, metros, un detalle) → la maqueta sin techo que gira → el plano que se dibuja con las medidas → exterior al
+  atardecer → cierre con precio, barrio y «Recorrela en 3D». Cada frase de la voz cae en su corte.
+- **Imagen:** cámaras del motor propio con movimientos de grúa, dron y steadicam (curvas suaves, sin saltos), con el etalonado de
+  P0.3. Cortes a tiempo de música, rótulos en la estética del portal y el sello «Demo · datos ficticios».
+- **Sonido:** la música es de la orquesta propia (`components/video/score/`, con melodía, armonía y bajo); la voz por encima, con
+  la música bajando cuando habla; mezcla a −16 LUFS como el video de Contact.
+- **Voz en los tres idiomas:** guion por idioma en `messages/*.json` y una locución por idioma (de dónde sale la voz: decisión 9).
+- **Formatos:** 16:9 para el aviso y 9:16 para redes; póster, subtítulos y transcripción. En el aviso, «Ver el video» al lado
+  de la galería con el reproductor que ya existe (sin autoplay, sin sonido al empezar, un medio a la vez).
+- **Una plantilla, no un video a mano:** la película toma cualquier casa de `lib/homes/houses/` (sus puntos de vista, su
+  recorrido sugerido y su aviso), así cada casa nueva tiene su video con solo volver a renderizar.
+
+---
+
 ## 5. Revisión componente por componente
 
 | Componente | Hoy | Versión propia y premium | Lote |
@@ -187,6 +212,7 @@ imágenes fijas con su texto. Sin WebGL2, las imágenes. El mapa de resultados c
 | Vacíos, errores, esqueletos | Texto | Ilustrados, con la acción; esqueletos de tarjeta | P1.7 |
 | Avisos del kit | Del kit de demos | Con la piel del portal y «Deshacer» (guardar y quitar) | P1.7 |
 | Transiciones de página | No hay | Foto de la tarjeta → aviso, encabezado estable | P2.4 |
+| Video del inmueble | No existe | Recorrido narrado con voz, música propia, rótulos y plano; 16:9 y 9:16; «Ver el video» en el aviso | P3.6 |
 
 ---
 
@@ -225,8 +251,9 @@ Todo lo que necesita ojo de diseño, el motor WebGL o coreografía. Va primero p
 | | P3.5 | El mapa de resultados conversa con el mundo | M |
 | E. Juegos con carácter | P4.2 | Tu casa en 4 preguntas: progreso, % de coincidencia, cartas que se dan vuelta, búsqueda para compartir | M |
 | | P4.4 | Subasta 2.0: paleta propia, ranking, ofertas animadas, final con martillo y sello, sonido opcional | M |
+| F. Video | P3.6 | **Video narrado del inmueble** (§4.5): storyboard, guion y locución en es/en/pt, película como plantilla para cualquier casa, música de la orquesta, mezcla, 16:9 y 9:16, subtítulos, transcripción, registro con `sourceHash` y «Ver el video» en el aviso. Primero Casa Aurora; las demás al aprobarla (decisión 10) | L |
 
-17 lotes · entre 25 y 37 sesiones. Cada tramo cierra con su PR y su publicación.
+18 lotes · entre 28 y 41 sesiones. Cada tramo cierra con su PR y su publicación.
 
 ### Ola 2 — Sonnet 5.5 · esfuerzo `high`: completar sobre lo ya decidido
 
@@ -251,7 +278,7 @@ Con la dirección de arte, los tokens, los íconos y los controles hechos, el re
 
 | Tramo | Lote | Qué | Tamaño |
 |---|---|---|---|
-| Cierre | P5.3 | Rendimiento (LCP, CLS, peso por página, fps) y hojas de capturas (360, 412, 1440 px; reducido; en/pt), con lo que falle anotado para corregir | S |
+| Cierre | P5.3 | Rendimiento (LCP, CLS, peso por página, fps, peso de cada video) y hojas de capturas (360, 412, 1440 px; reducido; en/pt), con lo que falle anotado para corregir | S |
 | | P5.4 | Docs (`docs/portal.md`, `CLAUDE.md`, decisiones), smoke de Hostinger, estado de este plan | S |
 
 2 lotes · unas 2 sesiones. Si P5.3 encuentra algo que no es mecánico, no lo arregla: lo deja anotado y vuelve a la ola que
@@ -263,10 +290,11 @@ corresponde.
 |---|---|---|
 | P6.1 | Llevar lo que sirva a la home, la demo y `/tour-360/` (solo con OK de Ignacio; hoy siguen con la estética de Eclipse) | L |
 
-**Total:** 29 lotes en tres olas (30 con la opcional), entre 37 y 55 sesiones.
+**Total:** 30 lotes en tres olas (31 con la opcional), entre 40 y 59 sesiones.
 
 **Por qué este orden:** Opus deja hecho todo lo que define cómo se ve y se mueve el portal; Sonnet lo completa con esas piezas
-y repasa textos y accesibilidad; Haiku mide y documenta. Ninguna ola espera a una posterior.
+y repasa textos y accesibilidad (sin tocar los textos de los videos ya renderizados, que pedirían volver a renderizar); Haiku mide
+y documenta. Ninguna ola espera a una posterior.
 
 ---
 
@@ -282,6 +310,8 @@ y repasa textos y accesibilidad; Haiku mide y documenta. Ninguna ola espera a un
 | 6 | ¿Más casas? (con 4 el portal se siente vacío) | Diseñar para 4 destacados; dos casas nuevas serían un lote aparte de la ola de Opus (L) |
 | 7 | Ola opcional (resto del sitio) | No, hasta que Ignacio lo pida |
 | 8 | Un PR por lote o por tramo | Por tramo (commit por lote): menos PR, y se ve el avance en Pages al cerrar cada tramo |
+| 9 | De dónde sale la voz del video (P3.6) | A decidir antes del tramo F. Opciones: **(a)** voz grabada (Ignacio o un locutor, una por idioma): la más cálida, pero cada cambio de guion pide grabar de nuevo; **(b)** voz sintética de un servicio de texto a voz: se rehace sola en cada render, pide una clave de API (se carga en el entorno, nunca en el repo) y tiene costo por uso, y se acredita como «voz sintética»; **(c)** sin voz, con subtítulos. Recomendado: (b) para iterar y, si el resultado convence, (a) para la versión final |
+| 10 | Qué videos y formatos | Casa Aurora en es/en/pt, 16:9 y 9:16 (6 archivos); las otras tres casas al aprobar el primero. Todos los videos juntos pesarían unos 150 MB: si eso molesta en el repo, se sirven desde otro lado (decisión aparte) |
 
 ---
 
