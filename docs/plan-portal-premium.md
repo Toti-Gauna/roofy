@@ -3,9 +3,10 @@
 Plan P0, para aprobar por Ignacio (06/12/2026). Pedido: que el portal de propiedades (`/<idioma>/propiedades/`, sus avisos y
 subastas) sea estéticamente más premium y distinto, con motion graphics, cargas animadas por sección, gamificación y un
 «scroll world», revisando y haciendo propio cada componente. Parte del rediseño «Marfil y bosque» (PR #11) y no lo tira: lo
-lleva a otro nivel. La home, la demo de Lumen y `/tour-360/` quedan fuera salvo la ola 6 (opcional).
+lleva a otro nivel. La home, la demo de Lumen y `/tour-360/` quedan fuera salvo la ola opcional.
 
-Un PR por lote, en serie (casi todos tocan `messages/*.json` y `components/portal/portal.css`).
+Tres olas, una por modelo, cada una hecha de corrido por ese modelo y su esfuerzo (§6). En serie: casi todo toca
+`messages/*.json` y `components/portal/portal.css`.
 
 ---
 
@@ -117,7 +118,7 @@ Una carga que hace esperar empeora la experiencia, así que se separan dos cosas
 |---|---|---|
 | **Carga real** | Primera visita (fuentes + portada) | El logo: el eclipse cubre el techo de la casa y se abre la portada. Tope de 1,2 s; no vuelve en la navegación interna. |
 | **Carga real** | Visor 3D del aviso | El progreso verdadero dibujado como obra: plano → paredes → muebles → luz, cada etapa cuando el motor la termina. |
-| **Carga real** | Mundo 3D (ola 3) | La ciudad se arma desde el plano urbano mientras baja la escena. |
+| **Carga real** | Mundo 3D (scroll world) | La ciudad se arma desde el plano urbano mientras baja la escena. |
 | **Entrada** (no bloquea) | Resultados | Las tarjetas salen del mapa y se acomodan. |
 | **Entrada** | Buscador | El buscador «se conecta»: estado, avatar y la primera pregunta con su ritmo. |
 | **Entrada** | Subastas | El reloj arranca y llega la última oferta. |
@@ -189,80 +190,83 @@ imágenes fijas con su texto. Sin WebGL2, las imágenes. El mapa de resultados c
 
 ---
 
-## 6. Olas y lotes
+## 6. Olas: una por modelo
 
-**Modelo:** Opus 5.5 para criterio visual, WebGL, coreografía y accesibilidad compleja; Sonnet 5.5 para componentes, CSS y textos
-con el diseño ya decidido; Haiku 5.5 para docs, capturas y chequeos mecánicos.
-**Esfuerzo:** nivel de razonamiento de la sesión (`low` · `medium` · `high` · `xhigh`; `max` no se usa salvo pedido).
+Cada ola la hace **un solo modelo con un solo nivel de esfuerzo, todo junto**, en el orden de su tabla: una sesión larga que
+sigue cuando el contexto se compacta. Un commit por lote; un PR (y publicación en Pages) al cerrar cada **tramo**, para poder
+mirar el avance sin esperar la ola entera. Los números de lote (P0.1…) son los de la crítica y la tabla de componentes.
+
+Para que cada ola no dependa de una posterior, algunos lotes cambiaron de modelo respecto del primer borrador: el motor de
+movimiento (P0.2), los datos en movimiento (P2.5) y los respaldos del mundo 3D (P3.4) pasan a Opus; las transiciones de página
+(P2.4) y la auditoría de accesibilidad (P5.2) pasan a Sonnet.
+
 **Tamaño:** S = una sesión · M = una o dos · L = tres o cuatro.
 
-### Ola 0 — Fundaciones (lo que todo lo demás necesita)
+### Ola 1 — Opus 5.5 · esfuerzo `xhigh`: el criterio, el 3D y lo que define el carácter
 
-| Lote | Qué | Modelo | Esfuerzo | Tamaño | Depende de |
-|---|---|---|---|---|---|
-| P0.1 | Dirección de arte escrita (`docs/portal-arte.md`): referencias, tokens de movimiento (duraciones, curvas, escalonado), sombras, radios, capas, micro-tipografía; storyboard de la portada | Opus 5.5 | high | S | — |
-| P0.2 | Motor de movimiento en el portal: `Reveal`, `Occult`, `DrawLine`, `CountUp` con los tokens; un hook de entrada por sección (observador, ocio, movimiento reducido); medición de rendimiento con Playwright | Sonnet 5.5 | medium | M | P0.1 |
-| P0.3 | Etalonado del motor 3D (opcional por casa/página): luz cálida, verdes apagados, sombra de contacto, cielo de la paleta; volver a renderizar todas las fotos; placeholders borrosos y `srcset` | Opus 5.5 | xhigh | L | P0.1 |
+Todo lo que necesita ojo de diseño, el motor WebGL o coreografía. Va primero porque el resto se apoya en esto.
 
-### Ola 1 — Componentes propios
+| Tramo | Lote | Qué | Tamaño |
+|---|---|---|---|
+| A. Fundaciones | P0.1 | Dirección de arte escrita (`docs/portal-arte.md`): referencias, tokens de movimiento, sombras, radios, capas, micro-tipografía; storyboard de la portada | S |
+| | P0.2 | Motor de movimiento en el portal (`Reveal`, `Occult`, `DrawLine`, `CountUp` con los tokens), hook de entrada por sección, medición de rendimiento | M |
+| | P0.3 | Etalonado del motor 3D (luz cálida, verdes apagados, sombra de contacto, cielo de la paleta), fotos nuevas, placeholders borrosos y `srcset` | L |
+| B. Componentes | P1.1 | Set de íconos propio (~30) en lugar de `lucide-react` en el portal | M |
+| | P1.2 | Controles: botones con estados, pestañas con indicador, listbox propia (hoja inferior en celular), chips animados | L |
+| | P1.3 | Tarjeta 2.0: carrusel, vista previa de maqueta (sprite), «Guardar», precio que corre; Lista ↔ Mapa animado | M |
+| C. Cargas y movimiento | P2.1 | Carga de primera visita con el logo animado (tope 1,2 s) | S |
+| | P2.2 | Entradas por sección (resultados desde el mapa, buscador que se conecta, sello, mini láminas de «incluye») | M |
+| | P2.3 | Cargador real del visor 3D por etapas y UI del visor con la piel del portal | M |
+| | P2.5 | Datos en movimiento: precios, superficies, reloj de subasta en anillo, banda y lotes vivos | S |
+| D. Scroll world | P3.1 | Storyboard del mundo (escritorio, celular por pasos, movimiento reducido) | S |
+| | P3.2 | Lumen en 3D con el motor propio y la cámara atada al scroll (solo con mouse) | L |
+| | P3.3 | «Del plano a la casa»: paredes, muebles, techo y caminata a 1,5 m | L |
+| | P3.4 | Respaldos y rendimiento: pasos pre-renderizados en celular y sin WebGL2, pausa fuera de pantalla, fps | M |
+| | P3.5 | El mapa de resultados conversa con el mundo | M |
+| E. Juegos con carácter | P4.2 | Tu casa en 4 preguntas: progreso, % de coincidencia, cartas que se dan vuelta, búsqueda para compartir | M |
+| | P4.4 | Subasta 2.0: paleta propia, ranking, ofertas animadas, final con martillo y sello, sonido opcional | M |
 
-| Lote | Qué | Modelo | Esfuerzo | Tamaño | Depende de |
-|---|---|---|---|---|---|
-| P1.1 | Set de íconos propio (~30) y reemplazo de `lucide-react` en el portal | Opus 5.5 | high | M | P0.1 |
-| P1.2 | Controles: botones con estados, pestañas con indicador, listbox propia (hoja inferior en celular), chips animados | Opus 5.5 | high | L | P1.1 |
-| P1.3 | Tarjeta 2.0: carrusel, vista previa de maqueta (sprite), «Guardar», precio que corre; Lista ↔ Mapa animado | Opus 5.5 | high | M | P0.3, P1.2 |
-| P1.4 | Galería a pantalla completa con teclado y deslizar | Sonnet 5.5 | high | M | P1.1 |
-| P1.5 | Aviso: plano ↔ tabla conectados, plano que se dibuja, ficha con números, barra fija en celular, ubicación con referencias | Sonnet 5.5 | high | M | P0.2, P1.1 |
-| P1.6 | Encabezado que se compacta, migas, pie con mini mapa, tarjeta «Para inmobiliarias» | Sonnet 5.5 | medium | S | P1.2 |
-| P1.7 | Estados: vacíos ilustrados, errores, esqueletos, avisos del kit con la piel del portal | Sonnet 5.5 | medium | S | P1.1 |
+17 lotes · entre 25 y 37 sesiones. Cada tramo cierra con su PR y su publicación.
 
-### Ola 2 — Cargas y motion graphics
+### Ola 2 — Sonnet 5.5 · esfuerzo `high`: completar sobre lo ya decidido
 
-| Lote | Qué | Modelo | Esfuerzo | Tamaño | Depende de |
-|---|---|---|---|---|---|
-| P2.1 | Carga de primera visita con el logo animado (tope 1,2 s, nunca en navegación interna) | Opus 5.5 | high | S | P0.2 |
-| P2.2 | Entradas por sección (resultados desde el mapa, buscador que se conecta, inmobiliarias con sello, mini láminas de «incluye») | Opus 5.5 | high | M | P0.2, P1.3 |
-| P2.3 | Cargador real del visor 3D por etapas y UI del visor con la piel del portal | Opus 5.5 | xhigh | M | P0.3 |
-| P2.4 | Transiciones de página (foto de la tarjeta → aviso), leyendo antes la guía de Next 16 | Opus 5.5 | high | M | P1.3 |
-| P2.5 | Datos en movimiento: precios y superficies, reloj de subasta en anillo, banda de subastas viva, lotes con reloj | Sonnet 5.5 | medium | S | P0.2 |
+Con la dirección de arte, los tokens, los íconos y los controles hechos, el resto es aplicar con cuidado.
 
-### Ola 3 — Scroll world «Lumen»
+| Tramo | Lote | Qué | Tamaño |
+|---|---|---|---|
+| A. Aviso y piezas | P1.4 | Galería a pantalla completa con teclado y deslizar | M |
+| | P1.5 | Plano ↔ tabla conectados, plano que se dibuja, ficha con números, barra fija en celular, ubicación con referencias | M |
+| | P1.6 | Encabezado que se compacta, migas, pie con mini mapa, tarjeta «Para inmobiliarias» | S |
+| | P1.7 | Vacíos ilustrados, errores, esqueletos, avisos del kit con la piel del portal | S |
+| | P2.4 | Transiciones de página (foto de la tarjeta → aviso), leyendo antes la guía de Next 16 | M |
+| B. Juegos | P4.1 | Recorrido completo: anillo de ambientes y detalles encontrados, sello | M |
+| | P4.3 | Mi lista y comparador (solo en el dispositivo, con «Borrar») | M |
+| | P4.5 | Barrios por descubrir en el mapa | S |
+| C. Repaso | P5.1 | Textos nuevos en es/en/pt (tono, largo en celular) | S |
+| | P5.2 | Accesibilidad de todo el portal: teclado, lector de pantalla, contraste, foco, movimiento reducido pieza por pieza | M |
 
-| Lote | Qué | Modelo | Esfuerzo | Tamaño | Depende de |
-|---|---|---|---|---|---|
-| P3.1 | Storyboard del mundo (escritorio, celular por pasos, movimiento reducido), cámara y textos de cada parada | Opus 5.5 | xhigh | S | P0.1 |
-| P3.2 | La ciudad en 3D con el motor propio: barrios, río, parque, avenidas y las cuatro casas; cámara atada al scroll (solo con mouse) | Opus 5.5 | xhigh | L | P0.3, P3.1 |
-| P3.3 | «Del plano a la casa»: extrusión de paredes, muebles, techo y caminata a 1,5 m, atada al scroll | Opus 5.5 | xhigh | L | P3.2 |
-| P3.4 | Respaldo y rendimiento: secuencia pre-renderizada para celular y sin WebGL2, pausa fuera de pantalla, tope de densidad de píxeles, medición de fps | Sonnet 5.5 | high | M | P3.3 |
-| P3.5 | El mapa de resultados conversa con el mundo (tocar un pin vuela a la casa) | Opus 5.5 | high | M | P3.2 |
+10 lotes · entre 10 y 16 sesiones.
 
-### Ola 4 — Gamificación
+### Ola 3 — Haiku 5.5 · esfuerzo `medium`: medir y dejar todo escrito
 
-| Lote | Qué | Modelo | Esfuerzo | Tamaño | Depende de |
-|---|---|---|---|---|---|
-| P4.1 | Recorrido completo: anillo de ambientes y detalles encontrados, sello al completar | Sonnet 5.5 | high | M | P2.3 |
-| P4.2 | Tu casa en 4 preguntas: progreso, % de coincidencia, cartas que se dan vuelta, enlace para compartir la búsqueda | Opus 5.5 | high | M | P1.3 |
-| P4.3 | Mi lista y comparador (solo en el dispositivo, con «Borrar») | Sonnet 5.5 | high | M | P1.3 |
-| P4.4 | Subasta 2.0: paleta propia, ranking, ofertas animadas, final con martillo y sello, sonido opcional | Opus 5.5 | high | M | P2.5 |
-| P4.5 | Barrios por descubrir en el mapa | Sonnet 5.5 | medium | S | P3.5 |
+| Tramo | Lote | Qué | Tamaño |
+|---|---|---|---|
+| Cierre | P5.3 | Rendimiento (LCP, CLS, peso por página, fps) y hojas de capturas (360, 412, 1440 px; reducido; en/pt), con lo que falle anotado para corregir | S |
+| | P5.4 | Docs (`docs/portal.md`, `CLAUDE.md`, decisiones), smoke de Hostinger, estado de este plan | S |
 
-### Ola 5 — Pulido y QA
+2 lotes · unas 2 sesiones. Si P5.3 encuentra algo que no es mecánico, no lo arregla: lo deja anotado y vuelve a la ola que
+corresponde.
 
-| Lote | Qué | Modelo | Esfuerzo | Tamaño | Depende de |
-|---|---|---|---|---|---|
-| P5.1 | Repaso de textos nuevos en es/en/pt (tono, largo en celular) | Sonnet 5.5 | medium | S | olas 1–4 |
-| P5.2 | Accesibilidad: teclado, lector de pantalla (`aria-live` en juegos y subasta), contraste, foco, movimiento reducido pieza por pieza | Opus 5.5 | high | M | olas 1–4 |
-| P5.3 | Rendimiento y hojas de capturas (360, 412, 1440 px; reducido; en/pt) | Haiku 5.5 | medium | S | P5.2 |
-| P5.4 | Docs (`docs/portal.md`, `CLAUDE.md`, decisiones), smoke de Hostinger, estado de este plan | Haiku 5.5 | low | S | P5.3 |
+### Ola opcional — Opus 5.5 · `xhigh`: el resto del sitio
 
-### Ola 6 — Opcional: el resto del sitio
+| Lote | Qué | Tamaño |
+|---|---|---|
+| P6.1 | Llevar lo que sirva a la home, la demo y `/tour-360/` (solo con OK de Ignacio; hoy siguen con la estética de Eclipse) | L |
 
-| Lote | Qué | Modelo | Esfuerzo | Tamaño | Depende de |
-|---|---|---|---|---|---|
-| P6.1 | Llevar lo que sirva a la home, la demo y `/tour-360/` (solo con OK de Ignacio; hoy siguen con la estética de Eclipse) | Opus 5.5 | high | L | ola 5 |
+**Total:** 29 lotes en tres olas (30 con la opcional), entre 37 y 55 sesiones.
 
-**Orden recomendado:** ola 0 → 1 → 2 → 4 → 3 → 5. La gamificación (4) puede ir antes que el mundo 3D (3): es más barata, se ve
-enseguida y no depende de él, salvo P4.5. **Total:** 29 lotes en las olas 0–5 (30 con la opcional), entre 37 y 56 sesiones según cuánto se itere en la ola 3.
+**Por qué este orden:** Opus deja hecho todo lo que define cómo se ve y se mueve el portal; Sonnet lo completa con esas piezas
+y repasa textos y accesibilidad; Haiku mide y documenta. Ninguna ola espera a una posterior.
 
 ---
 
@@ -275,8 +279,9 @@ enseguida y no depende de él, salvo P4.5. **Total:** 29 lotes en las olas 0–5
 | 3 | Guardar en el dispositivo («Mi lista», progreso del recorrido) | Sí, en `localStorage`, con «Borrar», sin cuentas ni envío |
 | 4 | Sonido en la subasta | Apagado por defecto, con un botón para activarlo |
 | 5 | Scroll world en celular | Por pasos con botones, sin atar el scroll |
-| 6 | ¿Más casas? (con 4 el portal se siente vacío) | Diseñar para 4 destacados; dos casas nuevas serían un lote aparte (Opus 5.5 · high · L) |
-| 7 | Ola 6 (resto del sitio) | No, hasta que Ignacio lo pida |
+| 6 | ¿Más casas? (con 4 el portal se siente vacío) | Diseñar para 4 destacados; dos casas nuevas serían un lote aparte de la ola de Opus (L) |
+| 7 | Ola opcional (resto del sitio) | No, hasta que Ignacio lo pida |
+| 8 | Un PR por lote o por tramo | Por tramo (commit por lote): menos PR, y se ve el avance en Pages al cerrar cada tramo |
 
 ---
 
@@ -290,6 +295,9 @@ enseguida y no depende de él, salvo P4.5. **Total:** 29 lotes en las olas 0–5
 
 ## Estado
 
-| Lote | Estado |
+| Ola | Estado |
 |---|---|
-| P0.1 – P6.1 | Pendientes de aprobación |
+| Ola 1 (Opus 5.5 · xhigh) | Pendiente de aprobación |
+| Ola 2 (Sonnet 5.5 · high) | Pendiente |
+| Ola 3 (Haiku 5.5 · medium) | Pendiente |
+| Ola opcional (P6.1) | Sin aprobar |
