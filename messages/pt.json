@@ -161,7 +161,8 @@
       "label": "Rodapé",
       "note": "Site de teste da Eclipse. Ainda não aparece nos buscadores."
     },
-    "tour360Link": "Ver o tour 360 de uma casa"
+    "tour360Link": "Ver o tour 360 de uma casa",
+    "portalLink": "Portal de imóveis em 3D (demo)"
   },
   "languages": {
     "label": "Idioma",
@@ -1380,27 +1381,10 @@
     "demoNote": "A Casa Aurora é uma casa fictícia, recriada em 3D para esta demo. Num imóvel real, o tour é feito com fotos 360 de cada ambiente.",
     "viewer": {
       "label": "Tour 360 da Casa Aurora",
-      "enter": "Entrar na casa",
-      "loading": "Preparando a casa…",
       "coverNote": "Cinco ambientes, o pátio e a piscina. Olhe para todos os lados e passe de um para outro.",
-      "unsupported": "Este navegador não consegue mostrar a vista 3D. Você ainda pode ver a planta da casa.",
-      "lost": "A vista foi fechada. Entre de novo para continuar o percurso.",
-      "hint": "Arraste para olhar · Toque nos círculos para mudar de ambiente",
-      "hintKeys": "Teclado: setas para girar, + e − para aproximar",
-      "rooms": "Ambientes",
-      "left": "Girar para a esquerda",
-      "right": "Girar para a direita",
-      "zoomIn": "Aproximar",
-      "zoomOut": "Afastar",
-      "auto": "Girar sozinha",
-      "fullscreen": "Tela cheia",
-      "exitFullscreen": "Sair da tela cheia",
-      "plan": "Ver a planta",
-      "close": "Fechar o detalhe",
       "goTo": "Ir para {room}",
       "arrived": "Você está em {room}.",
-      "canvas": "Vista 360 de {room}. Arraste ou use as setas para olhar em volta.",
-      "open": "Ver detalhe: {title}"
+      "canvas": "Vista 360 de {room}. Arraste ou use as setas para olhar em volta."
     },
     "rooms": {
       "living": "Sala",
@@ -1408,32 +1392,6 @@
       "dormitorio": "Quarto",
       "bano": "Banheiro",
       "patio": "Pátio e piscina"
-    },
-    "info": {
-      "ventanal": {
-        "title": "Janelão para o pátio",
-        "text": "4,5 m de vidro de correr: a sala se abre inteira para o deck."
-      },
-      "piso": {
-        "title": "Piso de carvalho",
-        "text": "Tábuas de madeira natural na sala e no quarto."
-      },
-      "isla": {
-        "title": "Ilha da cozinha",
-        "text": "Bancada de pedra que desce pelas laterais, com armários embaixo."
-      },
-      "placard": {
-        "title": "Armário planejado",
-        "text": "3,5 m de parede a parede, até o teto."
-      },
-      "ducha": {
-        "title": "Box com vidro",
-        "text": "Piso nivelado, vidro temperado e janela alta."
-      },
-      "pileta": {
-        "title": "Piscina",
-        "text": "6 × 3,2 m, com solário e deck de madeira junto à casa."
-      }
     },
     "sheet": {
       "label": "Ficha do imóvel",
@@ -1482,6 +1440,442 @@
       "message": "Olá, vi o tour 360 de demo da Eclipse para imobiliárias e quero tours assim para os meus imóveis.",
       "note": "O tour 360 ainda não tem preço publicado: passamos pelo WhatsApp.",
       "demo": "Ver a demo do sistema"
+    },
+    "portalLink": "Ver mais imóveis em 3D"
+  },
+  "homes": {
+    "viewer": {
+      "label": "Vista 3D de {home}",
+      "enter": "Entrar na casa",
+      "loading": "Preparando a casa…",
+      "coverNote": "Veja cada ambiente em 360°, a maquete sem telhado ou desenhe seu próprio percurso na planta.",
+      "unsupported": "Este navegador não consegue mostrar a vista 3D. Você ainda pode ver a planta completa mais abaixo.",
+      "lost": "A vista fechou. Entre de novo para continuar.",
+      "hint": "Arraste para olhar · Toque nos círculos para mudar de ambiente",
+      "hintKeys": "Teclado: setas para girar, + e − para aproximar",
+      "rooms": "Ambientes",
+      "left": "Girar para a esquerda",
+      "right": "Girar para a direita",
+      "zoomIn": "Aproximar",
+      "zoomOut": "Afastar",
+      "auto": "Girar sozinha",
+      "fullscreen": "Tela cheia",
+      "exitFullscreen": "Sair da tela cheia",
+      "plan": "Ver a planta",
+      "close": "Fechar o detalhe",
+      "goTo": "Ir para {room}",
+      "arrived": "Você está em {room}.",
+      "canvas": "Vista 360 de {room}. Arraste ou use as setas para olhar ao redor.",
+      "open": "Ver detalhe: {title}",
+      "demoBadge": "Demo"
+    },
+    "modes": {
+      "label": "Como ver",
+      "tour": "Tour 360°",
+      "model": "Maquete 3D",
+      "walk": "Planta e percurso"
+    },
+    "model": {
+      "enter": "Ver a maquete",
+      "hint": "Arraste para girar a maquete · Toque num ambiente para entrar",
+      "reset": "Reenquadrar"
+    },
+    "walk": {
+      "hint": "O percurso vai a 1,5 m de altura, como uma pessoa · Pause para olhar ao redor",
+      "planLabel": "Planta para desenhar o percurso",
+      "suggested": "Percurso sugerido",
+      "clear": "Apagar o percurso",
+      "play": "Percorrer",
+      "pause": "Pausar",
+      "resume": "Continuar",
+      "restart": "Percorrer de novo",
+      "edit": "Mudar o percurso",
+      "step": "Dar um passo",
+      "eye": "1,5 m",
+      "cut": "O percurso não atravessa paredes: cortamos onde ele batia. Passe pelas portas.",
+      "empty": "Desenhe com o dedo ou o mouse uma linha na planta, de um ambiente a outro, ou use o percurso sugerido.",
+      "length": "Percurso de {m} m, a 1,5 m de altura.",
+      "done": "Você chegou ao fim do percurso."
+    },
+    "kinds": {
+      "living": "Sala de estar",
+      "comedor": "Sala de jantar",
+      "cocina": "Cozinha",
+      "dormitorio": "Quarto",
+      "bano": "Banheiro",
+      "toilette": "Lavabo",
+      "pasillo": "Corredor",
+      "patio": "Quintal",
+      "balcon": "Varanda",
+      "galeria": "Varanda gourmet",
+      "jardin": "Jardim",
+      "estudio": "Escritório"
+    },
+    "numbered": "{room} {n}",
+    "main": "{room} principal",
+    "plan": {
+      "title": "Planta completa de {home}",
+      "area": "{m} m²",
+      "size": "{w} × {d} m",
+      "meters": "{m} m"
+    },
+    "info": {
+      "aurora": {
+        "ventanal": {
+          "title": "Janelão para o quintal",
+          "text": "4,5 m de vidro de correr: a sala se abre inteira para o deck."
+        },
+        "piso": {
+          "title": "Piso de carvalho",
+          "text": "Tábuas de madeira natural na sala e no quarto."
+        },
+        "isla": {
+          "title": "Ilha da cozinha",
+          "text": "Bancada de pedra que desce pelas laterais, com armários embaixo."
+        },
+        "placard": {
+          "title": "Armário sob medida",
+          "text": "3,5 m de parede a parede, até o teto."
+        },
+        "ducha": {
+          "title": "Box com vidro",
+          "text": "Piso nivelado, box de vidro e janela alta."
+        },
+        "pileta": {
+          "title": "Piscina",
+          "text": "6 × 3,2 m, com solário e deck de madeira junto à casa."
+        }
+      },
+      "mirador": {
+        "vista": {
+          "title": "Vista para o rio",
+          "text": "Oitavo andar com varanda ao norte: o rio de frente e a cidade baixa."
+        },
+        "integrada": {
+          "title": "Cozinha integrada",
+          "text": "Aberta para a sala, com a mesa junto à janela."
+        },
+        "placard": {
+          "title": "Armário sob medida",
+          "text": "2,4 m, do piso ao teto."
+        },
+        "banera": {
+          "title": "Banheira",
+          "text": "Banheiro completo com banheira e janela para os fundos."
+        }
+      },
+      "limonero": {
+        "techos": {
+          "title": "Pé-direito de 3 m",
+          "text": "Altura de casa antiga, com a luz do quintal."
+        },
+        "pinotea": {
+          "title": "Piso de pinho",
+          "text": "A madeira original, lixada e envernizada."
+        },
+        "limonero": {
+          "title": "O limoeiro",
+          "text": "No quintal de ladrilhos, com sol da manhã."
+        },
+        "parrilla": {
+          "title": "Churrasqueira",
+          "text": "De tijolo, contra a parede lateral, com lugar para a mesa."
+        }
+      },
+      "alamos": {
+        "galeria": {
+          "title": "Varanda gourmet",
+          "text": "9,5 m de varanda coberta que une a sala de estar e a de jantar ao jardim."
+        },
+        "parrilla": {
+          "title": "Churrasqueira",
+          "text": "Na varanda, com chaminé e lugar para a mesa comprida."
+        },
+        "isla": {
+          "title": "Ilha",
+          "text": "Cozinha com ilha de 1,5 m e duas bancadas."
+        },
+        "suite": {
+          "title": "Banheiro da suíte",
+          "text": "Com banheira, só para o quarto principal."
+        },
+        "pileta": {
+          "title": "Piscina",
+          "text": "10 × 4 m, entre álamos."
+        }
+      }
+    }
+  },
+  "portalMeta": {
+    "title": "Imóveis em 3D (demo) · Eclipse para imobiliárias",
+    "description": "Um portal de imóveis em que cada anúncio tem tour 360°, maquete 3D, planta completa e um percurso que você desenha. Com leilões ao vivo. Demo com imóveis fictícios."
+  },
+  "auctionsMeta": {
+    "title": "Leilões ao vivo (demo) · Eclipse para imobiliárias",
+    "description": "Leilões de imóveis ao vivo, com a casa em 3D e a planta completa. Simulação com participantes fictícios."
+  },
+  "portal": {
+    "skip": "Ir para o conteúdo",
+    "toSite": "Ir para o site",
+    "brand": "Eclipse",
+    "brandSub": "imóveis",
+    "nav": {
+      "label": "Portal",
+      "all": "Imóveis",
+      "auctions": "Leilões"
+    },
+    "demoBadge": "Demo",
+    "demoNote": "Demo: os imóveis, a imobiliária e os participantes são fictícios. As imagens saem do modelo 3D. Nenhum dado é enviado.",
+    "hero": {
+      "label": "Portal de imóveis",
+      "title": "Imóveis que você <em>percorre</em> antes de visitar.",
+      "lead": "Cada anúncio tem tour 360°, maquete 3D, planta completa com medidas e um percurso que você mesmo desenha. E os leilões, ao vivo."
+    },
+    "filters": {
+      "label": "Filtrar imóveis",
+      "op": "Negócio",
+      "type": "Tipo",
+      "rooms": "Ambientes",
+      "sort": "Ordenar",
+      "all": "Todos",
+      "allTypes": "Todos",
+      "anyRooms": "Todos",
+      "roomsMin": "{n}+",
+      "sortFeatured": "Destaques",
+      "sortArea": "Mais metros",
+      "sortRooms": "Mais ambientes",
+      "results": "{n, plural, one {# imóvel} other {# imóveis}}",
+      "empty": "Nenhum imóvel com esses filtros.",
+      "reset": "Ver todos"
+    },
+    "op": {
+      "venta": "Venda",
+      "alquiler": "Aluguel",
+      "subasta": "Leilão"
+    },
+    "type": {
+      "casa": "Casa",
+      "departamento": "Apartamento",
+      "ph": "Casa de vila"
+    },
+    "card": {
+      "photo": "Foto",
+      "plan": "Planta",
+      "view": "Ver imóvel",
+      "photoAlt": "{name}: imagem do modelo 3D",
+      "planAlt": "Planta de {name}",
+      "tour": "Tour 360°",
+      "model": "Maquete 3D",
+      "fullPlan": "Planta",
+      "live": "Leilão ao vivo",
+      "perMonth": "/ mês",
+      "expensas": "+ {amount} de condomínio",
+      "base": "Lance inicial {amount}"
+    },
+    "facts": {
+      "covered": "{n} m² cobertos",
+      "semi": "{n} m² semicobertos",
+      "lot": "{n} m² de terreno",
+      "total": "{n} m² totais",
+      "ambientes": "{n, plural, one {# ambiente} other {# ambientes}}",
+      "dormitorios": "{n, plural, one {# quarto} other {# quartos}}",
+      "banos": "{n, plural, one {# banheiro} other {# banheiros}}",
+      "toilettes": "{n, plural, one {# lavabo} other {# lavabos}}",
+      "cocheras": "{n, plural, one {# vaga} other {# vagas}}",
+      "new": "Na planta, novo",
+      "age": "{n} anos",
+      "orientation": "Face {o}"
+    },
+    "orientation": {
+      "N": "norte",
+      "S": "sul",
+      "E": "leste",
+      "O": "oeste",
+      "NE": "nordeste",
+      "NO": "noroeste",
+      "SE": "sudeste",
+      "SO": "sudoeste"
+    },
+    "features": {
+      "pileta": "Piscina",
+      "deck": "Deck de madeira",
+      "cocinaIntegrada": "Cozinha integrada",
+      "placard": "Armário sob medida",
+      "luminoso": "Muito iluminado",
+      "jardin": "Jardim",
+      "balcon": "Varanda",
+      "vistaRio": "Vista para o rio",
+      "banera": "Banheira",
+      "amenities": "Prédio com área de lazer",
+      "seguridad": "Portaria 24 h",
+      "patio": "Quintal",
+      "parrilla": "Churrasqueira",
+      "techosAltos": "Pé-direito alto",
+      "pinotea": "Piso de pinho",
+      "sinExpensas": "Sem condomínio",
+      "reciclado": "Reformado",
+      "galeria": "Varanda gourmet",
+      "suite": "Suíte",
+      "cocinaIsla": "Cozinha com ilha"
+    },
+    "why": {
+      "section": "Por que este portal",
+      "title": "Um anúncio que <em>se percorre</em>.",
+      "items": {
+        "tour": {
+          "name": "Tour 360°",
+          "text": "Cada ambiente para olhar com o dedo, e de um a outro pelas portas."
+        },
+        "model": {
+          "name": "Maquete 3D",
+          "text": "A casa sem telhado, para entender a distribuição de relance."
+        },
+        "plan": {
+          "name": "Planta completa",
+          "text": "Com medidas, área de cada ambiente, portas, janelas e móveis."
+        },
+        "walk": {
+          "name": "Desenhe seu percurso",
+          "text": "Uma linha na planta e a câmera a percorre a 1,5 m de altura."
+        },
+        "auction": {
+          "name": "Leilões ao vivo",
+          "text": "Lances em tempo real, com a casa em 3D ao lado."
+        }
+      }
+    },
+    "auctionsBanner": {
+      "title": "Leilões ao vivo",
+      "text": "Percorra a casa em 3D e dê lances pelo celular. Cada lance no último minuto acrescenta tempo.",
+      "cta": "Ver os leilões"
+    },
+    "listing": {
+      "back": "Voltar aos imóveis",
+      "breadcrumb": "Caminho",
+      "viewer": "Percorra",
+      "sheet": "Ficha",
+      "description": "Descrição",
+      "plan": "Planta completa",
+      "planNote": "Medidas internas aproximadas. A planta sai do mesmo modelo que a vista 3D.",
+      "roomsTable": "Ambientes e medidas",
+      "room": "Ambiente",
+      "size": "Medidas",
+      "area": "Área",
+      "features": "Características",
+      "gallery": "Imagens",
+      "galleryNote": "Imagens do modelo 3D.",
+      "price": "Preço",
+      "publisher": "Anunciado por",
+      "agency": "Lumen Imóveis",
+      "agencyNote": "Imobiliária fictícia · Demo",
+      "contactNote": "Nesta demo, nenhuma consulta ou lance é enviado.",
+      "cta": "Quero um portal assim",
+      "ctaMessage": "Olá, vi o portal de imóveis em 3D de demonstração da Eclipse para imobiliárias e quero um assim para a minha imobiliária.",
+      "others": "Outros imóveis",
+      "shots": {
+        "exterior": "A casa vista do jardim",
+        "living": "Sala de estar",
+        "cocina": "Cozinha",
+        "dormitorio": "Quarto",
+        "maqueta": "Maquete 3D",
+        "balcon": "A vista da varanda",
+        "patio": "O quintal",
+        "galeria": "A varanda gourmet"
+      }
+    },
+    "listings": {
+      "aurora": {
+        "name": "Casa Aurora",
+        "barrio": "Lomas del Sol",
+        "title": "Casa de 1 quarto com piscina e deck",
+        "description": "Um andar, em L, com a sala e a cozinha abertas para o quintal. O janelão de correr de 4,5 m dá para o deck de madeira e a piscina, com sol do norte o dia todo. Quarto com armário sob medida e banheiro com box nivelado."
+      },
+      "mirador": {
+        "name": "Apartamento Mirador",
+        "barrio": "Puerto Lumen",
+        "title": "2 quartos novo com varanda para o rio",
+        "description": "Oitavo andar, de frente. Sala com cozinha integrada e varanda corrida com vista para o rio. Dois quartos nos fundos, silenciosos, e banheiro completo com banheira. Prédio novo com área de lazer e portaria."
+      },
+      "limonero": {
+        "name": "Casa de vila Limonero",
+        "barrio": "Villa Naranjos",
+        "title": "Casa de vila reformada com quintal, limoeiro e churrasqueira",
+        "description": "Na frente do terreno, sem condomínio. Sala e cozinha para a rua, com pé-direito de 3 m e o piso de pinho original. No meio, um quintal de ladrilhos com limoeiro e churrasqueira; nos fundos, os dois quartos e o banheiro."
+      },
+      "alamos": {
+        "name": "Casa Los Álamos",
+        "barrio": "Los Álamos",
+        "title": "Casa de 3 quartos com varanda gourmet e piscina",
+        "description": "Para uma família: sala de estar, sala de jantar e cozinha com ilha em sequência, abertas para uma varanda de 9,5 m com churrasqueira. Três quartos, o principal com suíte. Jardim com piscina de 10 × 4 m entre álamos."
+      }
+    },
+    "auction": {
+      "title": "Leilão ao vivo",
+      "lead": "Dê lances pelo celular. Se alguém der um lance no último meio minuto, o tempo aumenta: ninguém ganha por um segundo.",
+      "simNote": "Simulação: os outros participantes são fictícios e o seu lance não é enviado a ninguém.",
+      "enter": "Entrar na sala",
+      "base": "Lance inicial",
+      "current": "Lance atual",
+      "minNext": "Próximo lance",
+      "bid": "Dar lance de {amount}",
+      "timeLeft": "Termina em",
+      "extended": "Lance no último minuto: foram somados {s} segundos.",
+      "leading": "Você está ganhando",
+      "outbid": "{name} cobriu o seu lance",
+      "you": "Você",
+      "bidder": "Participante {n}",
+      "reserveMet": "Preço de reserva atingido",
+      "reserveNot": "O preço de reserva ainda não foi atingido",
+      "watchers": "{n} pessoas na sala",
+      "history": "Lances",
+      "noBids": "Ainda não há lances. O primeiro pode ser o lance inicial.",
+      "sent": "Lance de {amount} registrado (simulação).",
+      "newBid": "{name} deu um lance de {amount}.",
+      "wonTitle": "Você ganhou o leilão",
+      "won": "O imóvel é seu por {amount} (simulação).",
+      "lostTitle": "Leilão encerrado",
+      "lost": "{name} ganhou por {amount}.",
+      "noSaleTitle": "Terminou sem venda",
+      "noSale": "O preço de reserva não foi atingido.",
+      "again": "Simular de novo",
+      "ago": "há {s} s",
+      "justNow": "agora",
+      "rules": {
+        "label": "Como funciona",
+        "increment": "Cada lance sobe pelo menos {amount}.",
+        "extend": "Um lance nos últimos {s} segundos volta o relógio para {s} segundos.",
+        "reserve": "Há um preço de reserva: se não for atingido, não há venda."
+      }
+    },
+    "auctions": {
+      "label": "Leilões",
+      "title": "Leilões ao vivo, com a casa <em>em 3D</em>.",
+      "lead": "Antes de dar lances, você percorre o imóvel, olha a planta e desenha seu percurso. Depois, a sala: lance atual, tempo e quantos estão assistindo.",
+      "steps": {
+        "label": "Como funciona",
+        "look": {
+          "name": "Percorra",
+          "text": "Tour 360°, maquete 3D e planta completa, pelo celular."
+        },
+        "room": {
+          "name": "Entre na sala",
+          "text": "Veja o lance atual, o relógio e o preço de reserva."
+        },
+        "bid": {
+          "name": "Dê seu lance",
+          "text": "Cada lance sobe pelo menos o incremento. No último minuto, o tempo aumenta."
+        }
+      },
+      "go": "Ir para o leilão",
+      "live": "Ao vivo · simulação"
+    },
+    "agencies": {
+      "title": "Quer um portal assim para <em>a sua imobiliária</em>?",
+      "text": "Seus imóveis com tour 360°, maquete, planta e leilões. Fale com a gente e contamos como se monta.",
+      "whatsapp": "Falar pelo WhatsApp",
+      "message": "Olá, vi o portal de imóveis em 3D de demonstração da Eclipse para imobiliárias e quero um assim para a minha imobiliária.",
+      "demo": "Ver a demo do sistema",
+      "tour": "Ver o tour 360"
     }
   }
 }

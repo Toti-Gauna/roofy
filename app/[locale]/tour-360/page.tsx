@@ -4,14 +4,16 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { MessageCircle } from 'lucide-react';
 import { routing, localeTags, type Locale } from '@/i18n/routing';
-import { BackToEclipse, DemoLink, SiteNav } from '@/components/SiteNav';
-import { Tour360, type Tour360Text } from '@/components/tour360/Tour360';
+import { BackToEclipse, DemoLink, PortalLink, SiteNav } from '@/components/SiteNav';
+import { HomeViewer, type HomeViewerText } from '@/components/homes/HomeViewer';
+import { viewerText } from '@/components/homes/viewerText';
 import { absoluteUrl, BASE_PATH } from '@/lib/env';
-import { INFO_IDS, ROOM_IDS } from '@/lib/tour360/house';
+import { aurora } from '@/lib/homes/houses/aurora';
 import { whatsappUrl } from '@/lib/whatsapp';
 import '@/components/site/site.css';
 import '@/components/site/offer.css';
 import '@/components/tour360/page.css';
+import '@/components/homes/viewer.css';
 
 /** What the visitor of an agency's tour gets, in order (`tour360.gets.items.*`). */
 const TOUR360_GETS = ['rooms', 'walk', 'plan', 'details', 'phone', 'link'] as const;
@@ -36,7 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 /**
  * The 360 tour demo, to sell 360 tours to agencies: Casa Aurora (a fictitious house, labelled «Demo») to walk through,
  * what the agency's buyers get, and the way to ask for it (WhatsApp, no price: none is published yet). The viewer loads
- * its renderer only when the visitor enters the house (components/tour360). Guide: docs/tour-360.md.
+ * its renderer only when the visitor enters the house (components/homes, shared with the portal). Guide: docs/tour-360.md.
  */
 export default async function Tour360Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -49,38 +51,19 @@ export default async function Tour360Page({ params }: { params: Promise<{ locale
   const tl = await getTranslations({ locale, namespace: 'languages' });
   const em = (chunks: React.ReactNode) => <em>{chunks}</em>;
 
-  const viewer: Tour360Text = {
+  // The shared viewer's texts (`homes`), with this page's own title, cover note and room names (`tour360`).
+  const th360 = await getTranslations({ locale, namespace: 'homes' });
+  const shared = viewerText(th360, aurora, t('sheet.name'), l);
+  const viewer: HomeViewerText = {
+    ...shared,
     label: t('viewer.label'),
-    enter: t('viewer.enter'),
-    loading: t('viewer.loading'),
-    unsupported: t('viewer.unsupported'),
-    lost: t('viewer.lost'),
-    hint: t('viewer.hint'),
-    hintKeys: t('viewer.hintKeys'),
-    rooms: t('viewer.rooms'),
-    left: t('viewer.left'),
-    right: t('viewer.right'),
-    zoomIn: t('viewer.zoomIn'),
-    zoomOut: t('viewer.zoomOut'),
-    auto: t('viewer.auto'),
-    fullscreen: t('viewer.fullscreen'),
-    exitFullscreen: t('viewer.exitFullscreen'),
-    plan: t('viewer.plan'),
-    close: t('viewer.close'),
-    demoBadge: t('demoBadge'),
     coverNote: t('viewer.coverNote'),
     room: Object.fromEntries(
-      ROOM_IDS.map((id) => {
-        const name = t(`rooms.${id}`);
-        return [id, { name, goTo: t('viewer.goTo', { room: name }), arrived: t('viewer.arrived', { room: name }), canvas: t('viewer.canvas', { room: name }) }];
+      aurora.rooms.map((r) => {
+        const name = t(`rooms.${r.id}`);
+        return [r.id, { name, goTo: t('viewer.goTo', { room: name }), arrived: t('viewer.arrived', { room: name }), canvas: t('viewer.canvas', { room: name }) }];
       }),
-    ) as Tour360Text['room'],
-    info: Object.fromEntries(
-      INFO_IDS.map((id) => {
-        const title = t(`info.${id}.title`);
-        return [id, { title, text: t(`info.${id}.text`), open: t('viewer.open', { title }) }];
-      }),
-    ) as Tour360Text['info'],
+    ),
   };
 
   return (
@@ -111,7 +94,7 @@ export default async function Tour360Page({ params }: { params: Promise<{ locale
             <p className="tp-lead">{t('lead')}</p>
 
             <div className="tp-viewer">
-              <Tour360 text={viewer} posterUrl={`${BASE_PATH}/tour-360/poster.webp`} />
+              <HomeViewer homeId="aurora" text={viewer} posterUrl={`${BASE_PATH}/tour-360/poster.webp`} modes={['tour']} locale={l} />
             </div>
 
             <div className="tp-sheet">
@@ -170,6 +153,9 @@ export default async function Tour360Page({ params }: { params: Promise<{ locale
               <DemoLink locale={l} className="btn btn-ghost btn-sm">
                 {t('cta.demo')}
               </DemoLink>
+              <PortalLink locale={l} className="btn btn-ghost btn-sm">
+                {t('portalLink')}
+              </PortalLink>
             </div>
             <p className="label tp-cta-note">{t('cta.note')}</p>
           </section>

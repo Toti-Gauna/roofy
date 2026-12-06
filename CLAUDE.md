@@ -68,9 +68,19 @@ Eclipse-Web**: si algo no está acá, manda su `CLAUDE.md`.
 
 - Página para vender tours 360: Casa Aurora (ficticia, «Demo» siempre visible), qué ve el interesado y WhatsApp, **sin precio**.
   Guía: `docs/tour-360.md`; lo que falta decidir: `docs/decisiones-abiertas.md`.
-- La casa sale de `lib/tour360/house.ts` (datos compartidos por la escena y el plano) y se dibuja con WebGL2 propio
-  (`components/tour360/engine.ts`), cargado solo al tocar «Entrar a la casa». Si cambia la casa o el motor, se vuelve a renderizar
-  la portada: `node scripts/tour360-poster.mjs`.
+- Usa la casa y el visor del portal (`lib/homes/houses/aurora.ts`, `HomeViewer` con `modes={['tour']}`).
+
+## Portal de propiedades (`/<idioma>/propiedades/`)
+
+- Demo de un portal inmobiliario propio («Eclipse» + «propiedades», provisorio): buscador, avisos con visor 3D (recorrido 360°,
+  maqueta sin techo, recorrido dibujado sobre el plano a 1,5 m), plano completo con medidas y **subastas simuladas**
+  (`/propiedades/subastas/`, sala en `/propiedades/<id>/#subasta`). Propiedades, inmobiliaria («Lumen Propiedades») y postores
+  ficticios, con «Demo»; nada se envía. Guía: `docs/portal.md`.
+- Casas en `lib/homes/houses/` (datos compartidos por el 3D y el plano), avisos en `lib/homes/listings.ts`, visor y motor WebGL2
+  propio en `components/homes/` (cargado solo al tocar «Entrar a la casa»), páginas en `components/portal/`.
+- Si cambia una casa, la escena o el motor, se vuelven a renderizar las imágenes y la portada del tour:
+  `node scripts/homes-stills.mjs`.
+- Un solo ámbar: con una subasta al lado, el visor va con `primary={false}`.
 
 ## La experiencia (lote 3.5)
 
