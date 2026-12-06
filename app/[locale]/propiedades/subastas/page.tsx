@@ -1,19 +1,20 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { ArrowRight, MessageCircle } from 'lucide-react';
+import { ArrowRight, Gavel, MapPin, MessageCircle } from 'lucide-react';
 import { routing, localeTags, type Locale } from '@/i18n/routing';
-import { BackToEclipse, PortalLink, SiteNav } from '@/components/SiteNav';
-import { PortalBar } from '@/components/portal/PortalBar';
-import { facts, photoUrl } from '@/components/portal/data';
+import { PortalLink } from '@/components/SiteNav';
+import { factList, photoUrl } from '@/components/portal/data';
+import { FACT_ICON } from '@/components/portal/icons';
+import { PortalFooter, PortalHeader } from '@/components/portal/PortalChrome';
+import { portalTexts } from '@/components/portal/texts';
 import { absoluteUrl } from '@/lib/env';
 import { LISTINGS, formatMoney } from '@/lib/homes/listings';
 import { whatsappUrl } from '@/lib/whatsapp';
-import '@/components/site/site.css';
-import '@/components/tour360/page.css';
 import '@/components/portal/portal.css';
 
+export const viewport: Viewport = { themeColor: '#12302A', colorScheme: 'light' };
 const STEPS = ['look', 'room', 'bid'] as const;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -32,137 +33,128 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 /**
- * The portal's auctions (`/<locale>/propiedades/subastas/`): how a live auction works and the listings that are up for
- * auction, each going to its room (`/propiedades/<id>/#subasta`). The rooms are simulated; nothing is sent.
+ * The portal's auctions (`/<locale>/propiedades/subastas/`): how a live auction works and the listings up for auction,
+ * each going to its room (`/propiedades/<id>/#subasta`). The rooms are simulated; nothing is sent.
  */
 export default async function AuctionsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const l = locale as Locale;
-  const t = await getTranslations({ locale, namespace: 'portal' });
-  const ts = await getTranslations({ locale, namespace: 'site' });
-  const th = await getTranslations({ locale, namespace: 'home' });
-  const tl = await getTranslations({ locale, namespace: 'languages' });
+  const { t, header, footer } = await portalTexts(locale);
   const em = (chunks: React.ReactNode) => <em>{chunks}</em>;
   const auctions = LISTINGS.filter((x) => x.auction);
 
   return (
-    <>
-      <a href="#contenido" className="sr-only-focusable site-skip">
+    <div className="pp">
+      <a href="#contenido" className="sr-only-focusable pp-skip">
         {t('skip')}
       </a>
-      <div className="site theme-dark pt">
-        <header>
-          <div className="tp-top container-x">
-            <SiteNav
-              locale={l}
-              locales={routing.locales}
-              page="portal"
-              portalPath="subastas/"
-              text={{ languageLabel: tl('label'), lead: t('toSite'), languages: { es: tl('es'), en: tl('en'), pt: tl('pt') } }}
-            />
-          </div>
-          <PortalBar
-            locale={l}
-            current="auctions"
-            text={{ brand: t('brand'), brandSub: t('brandSub'), nav: t('nav.label'), all: t('nav.all'), auctions: t('nav.auctions'), demo: t('demoBadge') }}
-          />
-        </header>
+      <PortalHeader locale={l} locales={routing.locales} path="subastas/" current="auctions" text={header} />
 
-        <main id="contenido" tabIndex={-1}>
-          <section aria-labelledby="pa-title" className="pt-hero container-x">
-            <div aria-hidden className="tp-light" />
-            <p className="label tp-index">
-              <span className="readout">{t('auctions.live')}</span>
-            </p>
-            <h1 id="pa-title" className="display tp-title pt-title">
-              {t.rich('auctions.title', { em })}
-            </h1>
-            <p className="tp-lead">{t('auctions.lead')}</p>
-            <p className="pt-demo-note">
-              <span className="site-demo">{t('demoBadge')}</span> {t('auction.simNote')}
-            </p>
-
-            <h2 className="pl-h3">{t('auctions.steps.label')}</h2>
-            <ol className="pa-steps">
-              {STEPS.map((s) => (
+      <main id="contenido" tabIndex={-1}>
+        <section className="pp-band pp-band-top" aria-labelledby="pa-title">
+          <div className="pp-band-in pp-band-solo container-x">
+            <div className="pp-band-copy">
+              <p className="pp-kicker pp-kicker-light">
+                <span aria-hidden className="pp-dot pp-dot-live" />
+                {t('auctions.live')}
+              </p>
+              <h1 id="pa-title" className="pp-h2 pp-h1">
+                {t.rich('auctions.title', { em })}
+              </h1>
+              <p className="pp-lead">{t('auctions.lead')}</p>
+              <p className="pp-band-note">
+                <span className="pp-demo pp-demo-light">{t('demoBadge')}</span> {t('auction.simNote')}
+              </p>
+            </div>
+            <ol className="pp-steps" aria-label={t('auctions.steps.label')}>
+              {STEPS.map((s, i) => (
                 <li key={s}>
-                  <h3>{t(`auctions.steps.${s}.name`)}</h3>
+                  <span className="pp-step-n">{String(i + 1).padStart(2, '0')}</span>
+                  <h2>{t(`auctions.steps.${s}.name`)}</h2>
                   <p>{t(`auctions.steps.${s}.text`)}</p>
                 </li>
               ))}
             </ol>
-          </section>
+          </div>
+        </section>
 
-          <section aria-label={t('auctions.label')} className="container-x">
-            <ul className="pa-list">
-              {auctions.map((x) => {
-                const a = x.auction!;
-                const name = t(`listings.${x.id}.name`);
-                return (
-                  <li key={x.id} className="pa-item">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- static export: pre-sized WebP renders */}
-                    <img src={photoUrl(x.id, x.shots[0])} alt={t('card.photoAlt', { name })} width={1280} height={800} loading="lazy" decoding="async" />
-                    <div className="pa-item-body">
-                      <p className="pl-tags">
-                        <span className="pt-tag" data-op="subasta">
-                          {t('card.live')}
-                        </span>
-                        <span className="pl-type">{t(`type.${x.type}`)}</span>
-                        <span className="site-demo">{t('demoBadge')}</span>
-                      </p>
-                      <h2 className="pa-item-title">{t(`listings.${x.id}.title`)}</h2>
-                      <p className="pa-item-place">
-                        {name} · {t(`listings.${x.id}.barrio`)}
-                      </p>
-                      <dl className="pa-item-figures">
-                        <div>
-                          <dt>{t('auction.base')}</dt>
-                          <dd className="readout">{formatMoney({ currency: a.currency, amount: a.base }, l)}</dd>
-                        </div>
-                        <div>
-                          <dt>{t('auction.minNext')}</dt>
-                          <dd className="readout">{t('auction.rules.increment', { amount: formatMoney({ currency: a.currency, amount: a.increment }, l) })}</dd>
-                        </div>
-                      </dl>
-                      <ul className="pt-card-facts">
-                        {facts(t, x, true).map((f) => (
-                          <li key={f}>{f}</li>
-                        ))}
-                      </ul>
-                      <PortalLink locale={l} path={`${x.id}/`} hash="subasta" className="btn btn-ghost btn-sm">
-                        {t('auctions.go')}
-                        <ArrowRight aria-hidden size={16} />
-                      </PortalLink>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
+        <section aria-label={t('auctions.label')} className="container-x pp-lots">
+          <ul>
+            {auctions.map((x) => {
+              const a = x.auction!;
+              const name = t(`listings.${x.id}.name`);
+              const money = (n: number) => formatMoney({ currency: a.currency, amount: n }, l);
+              return (
+                <li key={x.id} className="pp-lot-row">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- static export: pre-sized WebP renders */}
+                  <img src={photoUrl(x.id, x.shots[0])} alt={t('card.photoAlt', { name })} width={1280} height={800} loading="lazy" decoding="async" />
+                  <div className="pp-lot-row-body">
+                    <p className="pp-tags">
+                      <span className="pp-pill" data-op="subasta">
+                        <Gavel aria-hidden size={13} />
+                        {t('card.live')}
+                      </span>
+                      <span className="pp-pill pp-pill-quiet">{t(`type.${x.type}`)}</span>
+                      <span className="pp-demo">{t('demoBadge')}</span>
+                    </p>
+                    <h2 className="pp-lot-row-title">{t(`listings.${x.id}.title`)}</h2>
+                    <p className="pp-place">
+                      <MapPin aria-hidden size={16} />
+                      {name} · {t('place', { barrio: t(`listings.${x.id}.barrio`), city: t('city') })}
+                    </p>
+                    <dl className="pp-lot-figures">
+                      <div>
+                        <dt>{t('auction.base')}</dt>
+                        <dd className="pp-price">{money(a.base)}</dd>
+                      </div>
+                      <div>
+                        <dt>{t('auction.minNext')}</dt>
+                        <dd>{t('auction.rules.increment', { amount: money(a.increment) })}</dd>
+                      </div>
+                    </dl>
+                    <ul className="pp-card-facts">
+                      {factList(t, x, true).map((f) => {
+                        const Icon = FACT_ICON[f.key];
+                        return (
+                          <li key={f.key}>
+                            <Icon aria-hidden size={15} />
+                            {f.text}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <PortalLink locale={l} path={`${x.id}/`} hash="subasta" className="pp-btn pp-btn-solid">
+                      {t('auctions.go')}
+                      <ArrowRight aria-hidden size={18} />
+                    </PortalLink>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
 
-          <section aria-labelledby="pt-agencies" className="tp-cta container-x">
-            <h2 id="pt-agencies" className="display tp-h2">
-              {t.rich('agencies.title', { em })}
-            </h2>
-            <p className="tp-lead">{t('agencies.text')}</p>
-            <div className="tp-cta-actions">
-              <a href={whatsappUrl(t('agencies.message'))} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+        <section id="inmobiliarias" className="pp-agencies container-x" aria-labelledby="pp-agencies-title">
+          <div className="pp-agencies-card">
+            <div>
+              <h2 id="pp-agencies-title" className="pp-h2 pp-h2-xl">
+                {t.rich('agencies.title', { em })}
+              </h2>
+              <p className="pp-lead">{t('agencies.text')}</p>
+            </div>
+            <div className="pp-agencies-actions">
+              <a href={whatsappUrl(t('agencies.message'))} target="_blank" rel="noopener noreferrer" className="pp-btn pp-btn-line">
                 <MessageCircle aria-hidden size={18} />
                 {t('agencies.whatsapp')}
               </a>
             </div>
-          </section>
-        </main>
+          </div>
+        </section>
+      </main>
 
-        <footer aria-label={ts('footer.label')} className="site-foot container-x">
-          <BackToEclipse locale={l} className="btn btn-ghost btn-sm">
-            {th('back')}
-          </BackToEclipse>
-          <p className="label">{ts('footer.note')}</p>
-        </footer>
-      </div>
-    </>
+      <PortalFooter locale={l} text={footer} />
+    </div>
   );
 }

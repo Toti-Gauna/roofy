@@ -1619,35 +1619,7 @@
     "toSite": "Go to the site",
     "brand": "Eclipse",
     "brandSub": "properties",
-    "nav": {
-      "label": "Portal",
-      "all": "Properties",
-      "auctions": "Auctions"
-    },
     "demoBadge": "Demo",
-    "demoNote": "Demo: the properties, the agency and the bidders are fictitious. The pictures come from the 3D model. No data is sent.",
-    "hero": {
-      "label": "Property portal",
-      "title": "Homes you can <em>walk through</em> before you visit.",
-      "lead": "Every listing has a 360° tour, a 3D model, the full floor plan with measurements and a walk you draw yourself. And auctions, live."
-    },
-    "filters": {
-      "label": "Filter properties",
-      "op": "Listing",
-      "type": "Type",
-      "rooms": "Rooms",
-      "sort": "Sort",
-      "all": "All",
-      "allTypes": "All",
-      "anyRooms": "Any",
-      "roomsMin": "{n}+",
-      "sortFeatured": "Featured",
-      "sortArea": "Largest",
-      "sortRooms": "Most rooms",
-      "results": "{n, plural, one {# property} other {# properties}}",
-      "empty": "No properties match those filters.",
-      "reset": "See all"
-    },
     "op": {
       "venta": "For sale",
       "alquiler": "For rent",
@@ -1670,7 +1642,9 @@
       "live": "Live auction",
       "perMonth": "/ month",
       "expensas": "+ {amount} building fees",
-      "base": "Opening bid {amount}"
+      "base": "Opening bid {amount}",
+      "tour3d": "3D tour",
+      "open": "See {name}"
     },
     "facts": {
       "covered": "{n} m² indoor",
@@ -1718,37 +1692,6 @@
       "suite": "En-suite bedroom",
       "cocinaIsla": "Kitchen island"
     },
-    "why": {
-      "section": "Why this portal",
-      "title": "A listing you can <em>walk through</em>.",
-      "items": {
-        "tour": {
-          "name": "360° tour",
-          "text": "Every room to look around with a finger, and from one to the next through the doors."
-        },
-        "model": {
-          "name": "3D model",
-          "text": "The house without its roof, to get the layout at a glance."
-        },
-        "plan": {
-          "name": "Full floor plan",
-          "text": "With measurements, each room's area, doors, windows and furniture."
-        },
-        "walk": {
-          "name": "Draw your walk",
-          "text": "One line on the plan and the camera walks it at 1.5 m high."
-        },
-        "auction": {
-          "name": "Live auctions",
-          "text": "Real-time bids, with the house in 3D right there."
-        }
-      }
-    },
-    "auctionsBanner": {
-      "title": "Live auctions",
-      "text": "Walk through the house in 3D and bid from your phone. Every last-minute bid adds time.",
-      "cta": "See the auctions"
-    },
     "listing": {
       "back": "Back to the properties",
       "breadcrumb": "Breadcrumb",
@@ -1781,7 +1724,21 @@
         "balcon": "The view from the balcony",
         "patio": "The patio",
         "galeria": "The porch"
-      }
+      },
+      "photos": "See all {n} images",
+      "openTour": "360° tour",
+      "openModel": "3D model",
+      "openWalk": "Plan and walkthrough",
+      "keyFacts": "Key facts",
+      "viewerLabel": "In 3D",
+      "viewerTitle": "Walk through it <em>as if you were there.</em>",
+      "viewerLead": "Choose how to see it: room by room, as a model without its roof, or walking a route you draw on the plan.",
+      "location": "Location",
+      "locationNote": "Illustrative location in a fictitious city.",
+      "visit": "Walk through it in 3D",
+      "agencyInitials": "LP",
+      "similar": "Other properties you may like",
+      "sticky": "Price and contact"
     },
     "listings": {
       "aurora": {
@@ -1876,6 +1833,187 @@
       "message": "Hi, I saw the demo 3D property portal of Eclipse for real estate and I want one like it for my agency.",
       "demo": "See the system demo",
       "tour": "See the 360 tour"
+    },
+    "city": "Lumen",
+    "place": "{barrio}, {city}",
+    "header": {
+      "home": "Portal home",
+      "nav": "Portal sections",
+      "buy": "Buy",
+      "rent": "Rent",
+      "auctions": "Auctions",
+      "finder": "Tell us what you want",
+      "agencies": "For agencies",
+      "toSite": "Eclipse for real estate"
+    },
+    "hero": {
+      "title": "Your next home, <em>walked through</em> before you go.",
+      "lead": "Every property with its 360° tour, the 3D model and the floor plan with measurements. And live auctions.",
+      "photo": "Los Álamos House from the garden, image of the 3D model",
+      "search": "Search properties",
+      "tabs": "Operation",
+      "buy": "Buy",
+      "rent": "Rent",
+      "auctions": "Auctions",
+      "type": "Type",
+      "anyType": "All types",
+      "rooms": "Rooms",
+      "anyRooms": "Any number",
+      "roomsMin": "{n} or more",
+      "barrio": "Neighborhood",
+      "anyBarrio": "All neighborhoods",
+      "go": "Search",
+      "finderLink": "Or tell us in your own words what you want",
+      "includes": "Every listing includes",
+      "badges": {
+        "tour": "360° tour",
+        "model": "3D model",
+        "plan": "Plan with measurements",
+        "walk": "Walkthrough at 1.5 m"
+      }
+    },
+    "results": {
+      "title": "Properties in {city}",
+      "count": "{n, plural, one {# property} other {# properties}}",
+      "sort": "Sort",
+      "sortFeatured": "Featured",
+      "sortArea": "Largest",
+      "sortRooms": "Most rooms",
+      "view": "View",
+      "list": "List",
+      "map": "Map",
+      "empty": "No property matches those filters.",
+      "reset": "See all",
+      "mapLabel": "Map of the properties",
+      "mapNote": "Illustrative map of a fictitious city.",
+      "river": "Lumen River",
+      "park": "Central Park",
+      "pin": "{name}: {price}"
+    },
+    "finder": {
+      "label": "Finder",
+      "title": "Tell us what you want. <em>We will find it.</em>",
+      "lead": "Pick the options or write it the way you would tell an agent. We show you which properties fit and what each one lacks.",
+      "examples": "Try",
+      "ex1": "House with a pool to buy",
+      "ex2": "Rental with a balcony, 3 rooms",
+      "ex3": "Something with a patio and a grill",
+      "name": "Lumen Properties finder",
+      "status": "Answers right away",
+      "input": "Write what you want",
+      "placeholder": "E.g. house with a pool and 3 rooms",
+      "send": "Send",
+      "restart": "Start over",
+      "hello": "Hi! I will help you find your property. What do you want to do?",
+      "askType": "What kind of property?",
+      "askRooms": "How many rooms at least?",
+      "askMust": "What can it not lack? Pick as many as you like.",
+      "any": "Any",
+      "done": "Done",
+      "nothing": "Nothing in particular",
+      "roomsAtLeast": "{n} or more",
+      "understood": "Got it: {list}.",
+      "notUnderstood": "I did not quite get what you want. Let us go step by step.",
+      "found": "{n, plural, one {I found # property that fits everything:} other {I found # properties that fit everything:}}",
+      "closest": "None fits everything. These come closest:",
+      "missing": "Lacks: {list}",
+      "seeAll": "See them in the list",
+      "open": "See the property",
+      "and": " and ",
+      "what": {
+        "op": "the operation",
+        "type": "the type",
+        "rooms": "the rooms"
+      },
+      "must": {
+        "pileta": "pool",
+        "balcon": "balcony",
+        "patio": "patio",
+        "parrilla": "grill",
+        "jardin": "garden",
+        "cochera": "parking"
+      },
+      "mustChip": {
+        "pileta": "Pool",
+        "balcon": "Balcony",
+        "patio": "Patio",
+        "parrilla": "Grill",
+        "jardin": "Garden",
+        "cochera": "Parking"
+      },
+      "wishOp": {
+        "venta": "to buy",
+        "alquiler": "to rent",
+        "subasta": "at auction"
+      },
+      "wishType": {
+        "casa": "house",
+        "departamento": "apartment",
+        "ph": "PH"
+      },
+      "wishRooms": "{n} or more rooms",
+      "words": {
+        "op": {
+          "venta": "buy,buying,purchase,for sale,sale",
+          "alquiler": "rent,rental,renting,lease,to let",
+          "subasta": "auction,auctions,bid,bidding"
+        },
+        "type": {
+          "casa": "house,houses,home",
+          "departamento": "apartment,apartments,flat,condo,studio",
+          "ph": "ph"
+        },
+        "must": {
+          "pileta": "pool,swimming pool",
+          "balcon": "balcony,balconies,terrace",
+          "patio": "patio,courtyard,yard",
+          "parrilla": "grill,barbecue,bbq",
+          "jardin": "garden,lawn,backyard",
+          "cochera": "parking,garage,car"
+        },
+        "rooms": "rooms,room,bedroom,bedrooms",
+        "numbers": "one,two,three,four,five,six"
+      }
+    },
+    "band": {
+      "label": "Live auctions",
+      "title": "Bid from your phone, <em>with the home in 3D beside you.</em>",
+      "text": "Walk through the property, check the plan and enter the room. Every last-minute bid adds time: nobody wins by a second.",
+      "cta": "See the auctions",
+      "room": "Enter the room",
+      "live": "Room open · simulation"
+    },
+    "every": {
+      "label": "What every listing looks like",
+      "title": "No more imagining the plan. <em>Walk it.</em>",
+      "image": "3D model of Los Álamos House, without its roof",
+      "items": {
+        "tour": {
+          "name": "360° tour",
+          "text": "Look around each room with your finger, and go from one to the next through the doors."
+        },
+        "model": {
+          "name": "3D model",
+          "text": "The home without its roof: the whole layout at a glance."
+        },
+        "plan": {
+          "name": "Plan with measurements",
+          "text": "Area and size of each room, doors, windows and furniture."
+        },
+        "walk": {
+          "name": "Your own walk",
+          "text": "Draw a line over the plan and the camera walks it at 1.5 m."
+        }
+      }
+    },
+    "footer": {
+      "tagline": "Properties you walk through before visiting.",
+      "search": "Search",
+      "eclipse": "Eclipse",
+      "site": "Eclipse for real estate",
+      "tour": "360 tour of a house",
+      "demo": "System demo",
+      "legal": "Demo: the properties, the agency and the bidders are fictitious and the images come from the 3D model. No data is sent. Test site: not in search engines."
     }
   }
 }

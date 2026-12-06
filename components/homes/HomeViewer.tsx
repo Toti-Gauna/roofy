@@ -138,6 +138,9 @@ function fitOrbit(home: Home, w: number, h: number) {
  * Nothing starts by itself. Reduced motion: no walking animations (cuts and steps), no inertia, still water. The camera
  * lives in refs and the frame loop draws only when something changed, so a resting viewer costs nothing.
  */
+/** The event that picks the viewer's mode from outside it (detail: the mode). */
+export const VIEWER_MODE_EVENT = 'homeviewer:mode';
+
 export function HomeViewer({
   homeId,
   text,
@@ -472,6 +475,16 @@ export function HomeViewer({
     },
     [mode, home, room],
   );
+
+  // Buttons outside the viewer (the listing's gallery) pick a mode: `window.dispatchEvent(new CustomEvent(VIEWER_MODE_EVENT, { detail: 'model' }))`.
+  useEffect(() => {
+    const onPick = (e: Event) => {
+      const m = (e as CustomEvent<ViewerMode>).detail;
+      if (modes.includes(m)) switchMode(m);
+    };
+    window.addEventListener(VIEWER_MODE_EVENT, onPick);
+    return () => window.removeEventListener(VIEWER_MODE_EVENT, onPick);
+  }, [modes, switchMode]);
 
   // ---- Moving between rooms (tour). ----
   const goTo = useCallback(

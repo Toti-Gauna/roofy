@@ -207,7 +207,7 @@ export function AuctionRoom({ auction, locale, text }: { auction: Auction; local
             <Gavel aria-hidden size={18} />
             {text.title}
           </p>
-          <span className="site-demo">{text.demoBadge}</span>
+          <span className="pp-demo">{text.demoBadge}</span>
         </div>
         <p className="auc-lead">{text.lead}</p>
         <dl className="auc-figures">
@@ -217,7 +217,7 @@ export function AuctionRoom({ auction, locale, text }: { auction: Auction; local
           </div>
         </dl>
         {rules}
-        <button type="button" className="btn btn-ghost auc-enter" onClick={enter}>
+        <button type="button" className="pp-btn pp-btn-solid auc-enter" onClick={enter}>
           {text.enter}
         </button>
         <p className="auc-note">{text.simNote}</p>
@@ -234,7 +234,7 @@ export function AuctionRoom({ auction, locale, text }: { auction: Auction; local
           <Gavel aria-hidden size={18} />
           {text.title}
         </p>
-        <span className="site-demo">{text.demoBadge}</span>
+        <span className="pp-demo">{text.demoBadge}</span>
       </div>
 
       {phase === 'ended' ? (
@@ -247,7 +247,7 @@ export function AuctionRoom({ auction, locale, text }: { auction: Auction; local
                 : fill(text.lost, { name: name(winner.who), amount: money(winner.amount) })
               : text.noSale}
           </p>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={enter}>
+          <button type="button" className="pp-btn pp-btn-line pp-btn-sm" onClick={enter}>
             <RotateCcw aria-hidden size={16} />
             {text.again}
           </button>
@@ -281,10 +281,10 @@ export function AuctionRoom({ auction, locale, text }: { auction: Auction; local
           </p>
           {recentlyExtended ? <p className="auc-extended">{fill(text.extended, { s: auction.extendWithin })}</p> : null}
           <div className="auc-actions">
-            <button type="button" className="btn btn-primary" disabled={visitorLeads} onClick={() => userBid(next)}>
+            <button type="button" className="pp-btn pp-btn-solid" disabled={visitorLeads} onClick={() => userBid(next)}>
               {fill(text.bid, { amount: money(next) })}
             </button>
-            <button type="button" className="btn btn-ghost btn-sm" disabled={visitorLeads} onClick={() => userBid(next + auction.increment)}>
+            <button type="button" className="pp-btn pp-btn-line pp-btn-sm" disabled={visitorLeads} onClick={() => userBid(next + auction.increment)}>
               {fill(text.bid, { amount: money(next + auction.increment) })}
             </button>
           </div>

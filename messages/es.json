@@ -1619,35 +1619,7 @@
     "toSite": "Ir al sitio",
     "brand": "Eclipse",
     "brandSub": "propiedades",
-    "nav": {
-      "label": "Portal",
-      "all": "Propiedades",
-      "auctions": "Subastas"
-    },
     "demoBadge": "Demo",
-    "demoNote": "Demo: las propiedades, la inmobiliaria y los postores son ficticios. Las fotos salen del modelo 3D. No se envía ningún dato.",
-    "hero": {
-      "label": "Portal de propiedades",
-      "title": "Propiedades que se <em>recorren</em> antes de visitarlas.",
-      "lead": "Cada aviso trae su recorrido 360°, la maqueta 3D, el plano completo con medidas y un recorrido que dibujás vos. Y las subastas, en vivo."
-    },
-    "filters": {
-      "label": "Filtrar propiedades",
-      "op": "Operación",
-      "type": "Tipo",
-      "rooms": "Ambientes",
-      "sort": "Ordenar",
-      "all": "Todas",
-      "allTypes": "Todos",
-      "anyRooms": "Todos",
-      "roomsMin": "{n}+",
-      "sortFeatured": "Destacadas",
-      "sortArea": "Más metros",
-      "sortRooms": "Más ambientes",
-      "results": "{n, plural, one {# propiedad} other {# propiedades}}",
-      "empty": "No hay propiedades con esos filtros.",
-      "reset": "Ver todas"
-    },
     "op": {
       "venta": "Venta",
       "alquiler": "Alquiler",
@@ -1670,7 +1642,9 @@
       "live": "Subasta en vivo",
       "perMonth": "/ mes",
       "expensas": "+ {amount} expensas",
-      "base": "Base {amount}"
+      "base": "Base {amount}",
+      "tour3d": "Recorrido 3D",
+      "open": "Ver {name}"
     },
     "facts": {
       "covered": "{n} m² cub.",
@@ -1718,37 +1692,6 @@
       "suite": "Suite",
       "cocinaIsla": "Cocina con isla"
     },
-    "why": {
-      "section": "Por qué este portal",
-      "title": "Un aviso que <em>se recorre</em>.",
-      "items": {
-        "tour": {
-          "name": "Recorrido 360°",
-          "text": "Cada ambiente para mirar con el dedo, y de uno a otro por las puertas."
-        },
-        "model": {
-          "name": "Maqueta 3D",
-          "text": "La casa sin techo, para entender la distribución de un vistazo."
-        },
-        "plan": {
-          "name": "Plano completo",
-          "text": "Con medidas, superficie de cada ambiente, puertas, ventanas y muebles."
-        },
-        "walk": {
-          "name": "Dibujá tu recorrido",
-          "text": "Una línea sobre el plano y la cámara la camina a 1,5 m de altura."
-        },
-        "auction": {
-          "name": "Subastas en vivo",
-          "text": "Ofertas en tiempo real, con la casa en 3D al lado."
-        }
-      }
-    },
-    "auctionsBanner": {
-      "title": "Subastas en vivo",
-      "text": "Recorré la casa en 3D y ofertá desde el celular. Cada oferta sobre la hora suma tiempo.",
-      "cta": "Ver las subastas"
-    },
     "listing": {
       "back": "Volver a las propiedades",
       "breadcrumb": "Ruta",
@@ -1781,7 +1724,21 @@
         "balcon": "Vista desde el balcón",
         "patio": "El patio",
         "galeria": "La galería"
-      }
+      },
+      "photos": "Ver las {n} imágenes",
+      "openTour": "Recorrido 360°",
+      "openModel": "Maqueta 3D",
+      "openWalk": "Plano y recorrido",
+      "keyFacts": "Datos principales",
+      "viewerLabel": "En 3D",
+      "viewerTitle": "Recorrela <em>como si estuvieras ahí.</em>",
+      "viewerLead": "Elegí cómo verla: ambiente por ambiente, como maqueta sin techo o caminando un recorrido que dibujás sobre el plano.",
+      "location": "Ubicación",
+      "locationNote": "Ubicación ilustrativa en una ciudad ficticia.",
+      "visit": "Recorrerla en 3D",
+      "agencyInitials": "LP",
+      "similar": "Otras propiedades que te pueden gustar",
+      "sticky": "Precio y contacto"
     },
     "listings": {
       "aurora": {
@@ -1876,6 +1833,187 @@
       "message": "Hola, vi el portal de propiedades en 3D de demo de Eclipse para inmobiliarias y quiero uno así para mi inmobiliaria.",
       "demo": "Ver la demo del sistema",
       "tour": "Ver el tour 360"
+    },
+    "city": "Lumen",
+    "place": "{barrio}, {city}",
+    "header": {
+      "home": "Inicio del portal",
+      "nav": "Secciones del portal",
+      "buy": "Comprar",
+      "rent": "Alquilar",
+      "auctions": "Subastas",
+      "finder": "Contanos qué buscás",
+      "agencies": "Para inmobiliarias",
+      "toSite": "Eclipse para inmobiliarias"
+    },
+    "hero": {
+      "title": "Tu próxima casa, <em>recorrida</em> antes de ir.",
+      "lead": "Cada propiedad con su recorrido 360°, la maqueta 3D y el plano con medidas. Y subastas en vivo.",
+      "photo": "Casa Los Álamos desde el jardín, imagen del modelo 3D",
+      "search": "Buscar propiedades",
+      "tabs": "Operación",
+      "buy": "Comprar",
+      "rent": "Alquilar",
+      "auctions": "Subastas",
+      "type": "Tipo",
+      "anyType": "Todos los tipos",
+      "rooms": "Ambientes",
+      "anyRooms": "Cualquier cantidad",
+      "roomsMin": "{n} o más",
+      "barrio": "Barrio",
+      "anyBarrio": "Todos los barrios",
+      "go": "Buscar",
+      "finderLink": "O contanos con tus palabras qué buscás",
+      "includes": "Todos los avisos incluyen",
+      "badges": {
+        "tour": "Recorrido 360°",
+        "model": "Maqueta 3D",
+        "plan": "Plano con medidas",
+        "walk": "Recorrido a 1,5 m"
+      }
+    },
+    "results": {
+      "title": "Propiedades en {city}",
+      "count": "{n, plural, one {# propiedad} other {# propiedades}}",
+      "sort": "Ordenar",
+      "sortFeatured": "Destacadas",
+      "sortArea": "Más metros",
+      "sortRooms": "Más ambientes",
+      "view": "Vista",
+      "list": "Lista",
+      "map": "Mapa",
+      "empty": "Ninguna propiedad cumple esos filtros.",
+      "reset": "Ver todas",
+      "mapLabel": "Mapa de las propiedades",
+      "mapNote": "Mapa ilustrativo de una ciudad ficticia.",
+      "river": "Río Lumen",
+      "park": "Parque Central",
+      "pin": "{name}: {price}"
+    },
+    "finder": {
+      "label": "Buscador",
+      "title": "Contanos qué buscás. <em>Te lo encontramos.</em>",
+      "lead": "Elegí las opciones o escribilo como se lo dirías a alguien de la inmobiliaria. Te mostramos qué propiedades cumplen y qué le falta a cada una.",
+      "examples": "Probá con",
+      "ex1": "Casa con pileta para comprar",
+      "ex2": "Alquiler con balcón, 3 ambientes",
+      "ex3": "Algo con patio y parrilla",
+      "name": "Buscador de Lumen Propiedades",
+      "status": "Responde al instante",
+      "input": "Escribí lo que buscás",
+      "placeholder": "Ej.: casa con pileta y 3 ambientes",
+      "send": "Enviar",
+      "restart": "Empezar de nuevo",
+      "hello": "¡Hola! Te ayudo a encontrar tu propiedad. ¿Qué querés hacer?",
+      "askType": "¿Qué tipo de propiedad?",
+      "askRooms": "¿Cuántos ambientes como mínimo?",
+      "askMust": "¿Qué no puede faltar? Elegí todo lo que quieras.",
+      "any": "Da igual",
+      "done": "Listo",
+      "nothing": "Nada en especial",
+      "roomsAtLeast": "{n} o más",
+      "understood": "Entendí: {list}.",
+      "notUnderstood": "No llegué a entender qué buscás. Vamos por partes.",
+      "found": "{n, plural, one {Encontré # propiedad que cumple todo:} other {Encontré # propiedades que cumplen todo:}}",
+      "closest": "Ninguna cumple todo. Estas son las que más se acercan:",
+      "missing": "Le falta: {list}",
+      "seeAll": "Verlas en el listado",
+      "open": "Ver la propiedad",
+      "and": " y ",
+      "what": {
+        "op": "la operación",
+        "type": "el tipo",
+        "rooms": "los ambientes"
+      },
+      "must": {
+        "pileta": "pileta",
+        "balcon": "balcón",
+        "patio": "patio",
+        "parrilla": "parrilla",
+        "jardin": "jardín",
+        "cochera": "cochera"
+      },
+      "mustChip": {
+        "pileta": "Pileta",
+        "balcon": "Balcón",
+        "patio": "Patio",
+        "parrilla": "Parrilla",
+        "jardin": "Jardín",
+        "cochera": "Cochera"
+      },
+      "wishOp": {
+        "venta": "comprar",
+        "alquiler": "alquilar",
+        "subasta": "en subasta"
+      },
+      "wishType": {
+        "casa": "casa",
+        "departamento": "departamento",
+        "ph": "PH"
+      },
+      "wishRooms": "{n} o más ambientes",
+      "words": {
+        "op": {
+          "venta": "comprar,compra,comprarme,venta,en venta,vendo",
+          "alquiler": "alquilar,alquiler,alquilo,renta,rentar",
+          "subasta": "subasta,subastas,remate,ofertar"
+        },
+        "type": {
+          "casa": "casa,casas,chalet",
+          "departamento": "departamento,depto,dpto,departamentos,monoambiente",
+          "ph": "ph,p.h."
+        },
+        "must": {
+          "pileta": "pileta,piscina,pile",
+          "balcon": "balcon,balcones,terraza",
+          "patio": "patio,patio interno",
+          "parrilla": "parrilla,asador,asado,quincho",
+          "jardin": "jardin,parque,verde",
+          "cochera": "cochera,garage,garaje,estacionamiento,auto"
+        },
+        "rooms": "ambientes,ambiente,amb",
+        "numbers": "uno,dos,tres,cuatro,cinco,seis"
+      }
+    },
+    "band": {
+      "label": "Subastas en vivo",
+      "title": "Ofertá desde el celular, <em>con la casa en 3D al lado.</em>",
+      "text": "Recorré la propiedad, mirá el plano y entrá a la sala. Cada oferta sobre la hora suma tiempo: nadie gana por un segundo.",
+      "cta": "Ver las subastas",
+      "room": "Entrar a la sala",
+      "live": "Sala abierta · simulación"
+    },
+    "every": {
+      "label": "Así se ve cada aviso",
+      "title": "Nada de imaginarse el plano. <em>Recorrelo.</em>",
+      "image": "Maqueta 3D de Casa Los Álamos, sin techo",
+      "items": {
+        "tour": {
+          "name": "Recorrido 360°",
+          "text": "Cada ambiente para mirar con el dedo, y de uno a otro por las puertas."
+        },
+        "model": {
+          "name": "Maqueta 3D",
+          "text": "La casa sin techo: la distribución entera, de un vistazo."
+        },
+        "plan": {
+          "name": "Plano con medidas",
+          "text": "Superficie y medidas de cada ambiente, puertas, ventanas y muebles."
+        },
+        "walk": {
+          "name": "Tu propio recorrido",
+          "text": "Dibujá una línea sobre el plano y la cámara la camina a 1,5 m de altura."
+        }
+      }
+    },
+    "footer": {
+      "tagline": "Propiedades que se recorren antes de visitarlas.",
+      "search": "Buscar",
+      "eclipse": "Eclipse",
+      "site": "Eclipse para inmobiliarias",
+      "tour": "Tour 360 de una casa",
+      "demo": "Demo del sistema",
+      "legal": "Demo: las propiedades, la inmobiliaria y los postores son ficticios y las imágenes salen del modelo 3D. No se envía ningún dato. Sitio de prueba: no está en los buscadores."
     }
   }
 }
