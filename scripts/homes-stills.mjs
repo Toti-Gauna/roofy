@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 /**
- * Renders the pictures of the demo portal's listings (public/propiedades/<id>/<shot>.webp, 1280×800) and the 360 tour's
- * cover (public/tour-360/poster.webp, 1600×900) with the homes' own renderer (components/homes/engine.ts). Each listing's
+ * Renders the pictures of the demo portal's listings (public/propiedades/<id>/<shot>.webp, 1280×800, and a 640 px copy),
+ * the portal's hero (public/propiedades/hero.webp) with the engine's `portal` look, and the 360 tour's cover
+ * (public/tour-360/poster.webp, 1600×900) with its `classic` look, all with the homes' own renderer
+ * (components/homes/engine.ts). Blurred placeholders go to lib/homes/stills.json. Each listing's
  * `shots` (lib/homes/listings.ts) names its pictures: a room's picture starts from the room's viewpoint, «exterior» from
  * outside, «maqueta» is the cut-away model. Uses the preinstalled Playwright Chromium (software WebGL) and rolldown
  * (already in node_modules through Vitest). Run it again whenever a home, its scene or the engine changes:
  *   node scripts/homes-stills.mjs            (everything)
  *   node scripts/homes-stills.mjs alamos     (one listing; «hero» or «poster» for those two)
  */
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -65,7 +67,7 @@ writeFileSync(
    (window as any).list = () => LISTINGS.flatMap((l) => l.shots.map((s) => [l.id, s]));
    (window as any).shot = (id: string, shot: string) => {
      const c = document.querySelector('canvas')!;
-     const e = createEngine(c, HOMES[id]);
+     const e = createEngine(c, HOMES[id], 'portal');
      e.resize();
      const { cam, cut } = camFor(id, shot, c.clientWidth / c.clientHeight);
      e.render(cam, 1.0, { cutaway: cut });
@@ -79,7 +81,7 @@ writeFileSync(
    /** The portal's hero (public/propiedades/hero.webp): a wide, low view of a home from its garden. */
    (window as any).hero = (id: string, cam: { x: number; y: number; z: number; yaw: number; pitch: number; fov: number }) => {
      const c = document.querySelector('canvas')!;
-     const e = createEngine(c, HOMES[id]);
+     const e = createEngine(c, HOMES[id], 'portal');
      e.resize();
      e.render(cam, 1.0);
    };`,
@@ -89,16 +91,27 @@ await build({ input: join(work, 'entry.ts'), resolve: { alias: { '@': root } }, 
 const { chromium } = require('playwright');
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 
-/** The hero only: a warmer, calmer grade (less saturated grass and sky), to sit under ivory type. */
-const GRADE = `from PIL import ImageEnhance, Image
-def grade(im):
-    im = ImageEnhance.Color(im).enhance(0.78)
-    im = ImageEnhance.Contrast(im).enhance(1.04)
-    warm = Image.new('RGB', im.size, (236, 214, 178))
-    return Image.blend(im, warm, 0.08)
+/**
+ * Each picture is also written at the `smaller` widths (`<name>-<width>.webp`, for `srcset`), and a tiny version of it goes
+ * into lib/homes/stills.json as a data URI: the blurred placeholder shown while the picture loads.
+ */
+const placeholdersFile = join(root, 'lib/homes/stills.json');
+const placeholders = existsSync(placeholdersFile) ? JSON.parse(readFileSync(placeholdersFile, 'utf8')) : {};
+const SAVE = `import base64, io, json, sys
+from PIL import Image
+png, out, widths = sys.argv[1], sys.argv[2], json.loads(sys.argv[3])
+im = Image.open(png).convert('RGB')
+im.save(out, 'WEBP', quality=78, method=6)
+for w in widths:
+    h = round(im.height * w / im.width)
+    im.resize((w, h), Image.LANCZOS).save(out.replace('.webp', f'-{w}.webp'), 'WEBP', quality=76, method=6)
+tiny = im.resize((24, max(1, round(im.height * 24 / im.width))), Image.LANCZOS)
+buf = io.BytesIO()
+tiny.save(buf, 'WEBP', quality=40)
+print('data:image/webp;base64,' + base64.b64encode(buf.getvalue()).decode())
 `;
 
-async function render(w, h, call, args, out, graded = false) {
+async function render(w, h, call, args, out, smaller = []) {
   writeFileSync(join(work, 'index.html'), `<!doctype html><body style="margin:0"><canvas style="width:${w}px;height:${h}px;display:block"></canvas><script src="bundle.js"></script>`);
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
   const errors = [];
@@ -109,9 +122,10 @@ async function render(w, h, call, args, out, graded = false) {
   const png = join(work, 'shot.png');
   await page.screenshot({ path: png });
   await page.close();
-  const open = `Image.open(${JSON.stringify(png)}).convert('RGB')`;
-  execFileSync('python3', ['-I', '-c', `${GRADE}\n${graded ? `grade(${open})` : open}.save(${JSON.stringify(out)}, 'WEBP', quality=78, method=6)`]);
-  console.log(`Wrote ${out.slice(root.length + 1)}`);
+  const tiny = execFileSync('python3', ['-I', '-c', SAVE, png, out, JSON.stringify(smaller)], { encoding: 'utf8' }).trim();
+  const key = out.slice(join(root, 'public').length + 1).replace(/\.webp$/, '');
+  placeholders[key] = tiny;
+  console.log(`Wrote ${out.slice(root.length + 1)}${smaller.length ? ` (+ ${smaller.join(', ')} px)` : ''}`);
 }
 
 const probe = await browser.newPage();
@@ -124,14 +138,16 @@ for (const [id, shot] of shots) {
   if (only && only !== id && only !== 'poster') continue;
   if (only === 'poster' || only === 'hero') break;
   mkdirSync(join(root, 'public/propiedades', id), { recursive: true });
-  await render(1280, 800, 'shot', [id, shot], join(root, 'public/propiedades', id, `${shot}.webp`));
+  await render(1280, 800, 'shot', [id, shot], join(root, 'public/propiedades', id, `${shot}.webp`), [640]);
 }
 const HERO = process.env.HERO ? JSON.parse(process.env.HERO) : ['alamos', { x: 0.5, y: 1.4, z: -15.2, yaw: 158, pitch: -2, fov: 54 }];
 if (!only || only === 'hero') {
-  await render(2400, 1200, 'hero', HERO, join(root, 'public/propiedades/hero.webp'), true);
+  await render(2400, 1200, 'hero', HERO, join(root, 'public/propiedades/hero.webp'), [800, 1400]);
 }
 if (!only || only === 'poster' || only === 'aurora') {
   mkdirSync(join(root, 'public/tour-360'), { recursive: true });
   await render(1600, 900, 'poster', [], join(root, 'public/tour-360/poster.webp'));
 }
 await browser.close();
+const sorted = Object.fromEntries(Object.entries(placeholders).sort(([a], [b]) => a.localeCompare(b)));
+writeFileSync(placeholdersFile, JSON.stringify(sorted, null, 2) + '\n');

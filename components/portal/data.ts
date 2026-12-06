@@ -1,10 +1,35 @@
 import { BASE_PATH } from '@/lib/env';
 import { formatMoney, type Listing } from '@/lib/homes/listings';
+import stills from '@/lib/homes/stills.json';
 
 /** A `getTranslations` function for the `portal` namespace, narrowed to what these helpers use. */
 type T = (key: string, values?: Record<string, string | number>) => string;
 
 export const photoUrl = (id: string, shot: string) => `${BASE_PATH}/propiedades/${id}/${shot}.webp`;
+
+/** A rendered picture with its smaller copies and its blurred placeholder (see `Still`). */
+export interface StillSet {
+  src: string;
+  srcSet: string;
+  placeholder?: string;
+  width: number;
+  height: number;
+}
+
+const PLACEHOLDERS: Record<string, string> = stills;
+
+/** `still('aurora/exterior')` for a listing's shot, `still('hero')` for the portal's hero. */
+export function still(name: string): StillSet {
+  const base = `${BASE_PATH}/propiedades/${name}`;
+  const [width, height, smaller] = name === 'hero' ? [2400, 1200, [800, 1400]] : [1280, 800, [640]];
+  return {
+    src: `${base}.webp`,
+    srcSet: [...smaller.map((w) => `${base}-${w}.webp ${w}w`), `${base}.webp ${width}w`].join(', '),
+    placeholder: PLACEHOLDERS[`propiedades/${name}`],
+    width,
+    height,
+  };
+}
 
 /** The price line and what goes under it (per month and fees, or the opening bid). */
 export function priceTexts(t: T, l: Listing, locale: string): { price: string; note?: string } {
@@ -52,7 +77,7 @@ export interface CardData {
   price: string;
   priceNote?: string;
   facts: { key: FactKey; text: string }[];
-  photo: string;
+  photo: StillSet;
   photoAlt: string;
   planAlt: string;
   ambientes: number;
@@ -79,7 +104,7 @@ export function cardData(t: T, l: Listing, locale: string, href: string): CardDa
     price,
     priceNote: note,
     facts: factList(t, l, true),
-    photo: photoUrl(l.id, l.shots[0]),
+    photo: still(`${l.id}/${l.shots[0]}`),
     photoAlt: t('card.photoAlt', { name }),
     planAlt: t('card.planAlt', { name }),
     ambientes: l.ambientes,

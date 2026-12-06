@@ -6,6 +6,7 @@ import { PACE, thinkMs, typeCps } from '@/components/demos/kit/pace';
 import { MUSTS, fits, isEmpty, readWish, type Fit, type Must, type Wish, type Words } from '@/lib/homes/concierge';
 import type { Listing, Operation, PropertyType } from '@/lib/homes/listings';
 import type { CardData } from './data';
+import { Still } from './Still';
 import { Mark } from './icons';
 import { WISH_EVENT, type WishEvent } from './PortalSearch';
 
@@ -267,8 +268,7 @@ export function Finder({ listings, cards, text, examples }: { listings: Listing[
                   const lacks = f.missing.map((k) => (k === 'op' || k === 'type' || k === 'rooms' ? text.what[k] : text.must[k as Must]));
                   return (
                     <li key={f.listing.id} className="pp-fit">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- static export: pre-sized WebP renders */}
-                      <img src={c.photo} alt="" width={1280} height={800} loading="lazy" decoding="async" />
+                      <Still set={c.photo} alt="" sizes="104px" />
                       <div>
                         <p className="pp-fit-price">
                           {c.price}

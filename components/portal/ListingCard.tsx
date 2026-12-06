@@ -6,6 +6,7 @@ import { HOMES } from '@/lib/homes';
 import { PlanView } from '@/components/homes/PlanView';
 import type { CardData, CardText } from './data';
 import { FACT_ICON } from './icons';
+import { Still } from './Still';
 
 /**
  * A listing in the portal's results: the picture (or, with its switch, the floor plan), the price, the title, where it
@@ -42,8 +43,7 @@ export function ListingCard({
             <PlanView home={HOMES[card.id]} variant="card" title={card.planAlt} />
           </div>
         ) : (
-          // eslint-disable-next-line @next/next/no-img-element -- static export: the pictures are pre-sized WebP files
-          <img src={card.photo} alt={card.photoAlt} width={1280} height={800} loading="lazy" decoding="async" />
+          <Still set={card.photo} alt={card.photoAlt} sizes={sizes === 'sm' ? '(min-width: 900px) 380px, (min-width: 640px) 50vw, 100vw' : '(min-width: 1100px) 340px, (min-width: 640px) 50vw, 100vw'} />
         )}
         <div className="pp-card-tags">
           <span className="pp-pill pp-pill-glass" data-op={card.op}>

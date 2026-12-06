@@ -23,6 +23,21 @@ describe('the demo portal', () => {
     expect(existsSync(new URL('../public/propiedades/hero.webp', import.meta.url))).toBe(true);
   });
 
+  it('gives every picture its smaller copies and a blurred placeholder (scripts/homes-stills.mjs)', () => {
+    const stills = JSON.parse(readFileSync(new URL('../lib/homes/stills.json', import.meta.url), 'utf8')) as Record<string, string>;
+    const file = (name: string) => existsSync(new URL(`../public/${name}.webp`, import.meta.url));
+    for (const l of LISTINGS) {
+      for (const s of l.shots) {
+        const name = `propiedades/${l.id}/${s}`;
+        expect(file(`${name}-640`), name).toBe(true);
+        expect(stills[name], name).toMatch(/^data:image\/webp;base64,/);
+        expect(stills[name].length, name).toBeLessThan(1200);
+      }
+    }
+    for (const w of [800, 1400]) expect(file(`propiedades/hero-${w}`), `hero-${w}`).toBe(true);
+    expect(stills['propiedades/hero']).toMatch(/^data:image\/webp;base64,/);
+  });
+
   it('puts every listing on the map, apart from the others', () => {
     for (const l of LISTINGS) {
       // Inside the drawing (1000 × 640), away from the edges a cropped map can lose.

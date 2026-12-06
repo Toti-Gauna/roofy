@@ -2,6 +2,8 @@
 
 import { Box, Route, View } from 'lucide-react';
 import { VIEWER_MODE_EVENT, type ViewerMode } from '@/components/homes/HomeViewer';
+import type { StillSet } from './data';
+import { Still } from './Still';
 
 /**
  * The listing's pictures as a mosaic (the cover big, four beside it; a swipeable row on phones) with three ways into the
@@ -12,7 +14,7 @@ export function ListingGallery({
   demo,
   text,
 }: {
-  shots: { src: string; alt: string }[];
+  shots: { set: StillSet; alt: string }[];
   demo: string;
   text: { label: string; tour: string; model: string; walk: string };
 }) {
@@ -25,9 +27,8 @@ export function ListingGallery({
     <section className="pp-gallery" aria-label={text.label}>
       <ul className="pp-gallery-grid">
         {shots.map((s, i) => (
-          <li key={s.src} data-cover={i === 0 ? 'true' : undefined}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- static export: pre-sized WebP renders */}
-            <img src={s.src} alt={s.alt} width={1280} height={800} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+          <li key={s.set.src} data-cover={i === 0 ? 'true' : undefined}>
+            <Still set={s.set} alt={s.alt} sizes={i === 0 ? '(min-width: 760px) 50vw, 88vw' : '(min-width: 760px) 25vw, 88vw'} eager={i === 0} />
           </li>
         ))}
       </ul>
