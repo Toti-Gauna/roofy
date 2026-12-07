@@ -11,7 +11,7 @@ import { decimal, roomName, viewerText } from '@/components/homes/viewerText';
 import { AuctionRoom } from '@/components/portal/AuctionRoom';
 import { CityMap } from '@/components/portal/CityMap';
 import { Enter } from '@/components/portal/Enter';
-import { CountUp } from '@/components/motion/CountUp';
+import { Tally } from '@/components/portal/Tally';
 import { cardData, cardText, factList, photoUrl, priceTexts, still } from '@/components/portal/data';
 import { FACT_ICON, FEATURE_ICON } from '@/components/portal/icons';
 import { ListingCard } from '@/components/portal/ListingCard';
@@ -251,7 +251,7 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
                         <th scope="row">{roomName(th, r)}</th>
                         <td>{th('plan.size', { w: decimal(l, w), d: decimal(l, d) })}</td>
                         <td>
-                          <CountUp value={roomArea(r)} decimals={1} duration={1.2} locale={l} prefix={areaAround[0]} suffix={areaAround[1]} />
+                          <Tally value={roomArea(r)} decimals={1} locale={l} around={areaAround} />
                         </td>
                       </tr>
                     );

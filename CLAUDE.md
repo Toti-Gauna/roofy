@@ -83,6 +83,8 @@ Eclipse-Web**: si algo no está acá, manda su `CLAUDE.md`.
   portal siempre con `Still` (`srcset` + placeholder).
 - Plan de la fase P (olas por modelo): `docs/plan-portal-premium.md`. Dirección de arte y tokens de movimiento:
   `docs/portal-arte.md`; las secciones entran con `Enter` (`components/portal/Enter.tsx`). Rendimiento: `node scripts/portal-perf.mjs`.
+- En el portal: íconos propios (`components/portal/glyphs.tsx`, nunca `lucide-react`), `Segmented` y `Listbox` en lugar de
+  pestañas y `<select>` nativos, «Mi lista» solo en `localStorage` (`myList.ts`) con «Borrar» y «Deshacer».
 - **Estética propia, clara («Marfil y bosque», 06/12/2026):** marfil, tinta, verde bosque como único acento sólido (en el
   portal reemplaza al ámbar), bronce para detalles, terracota solo para lo que está en vivo; Instrument Serif en títulos. Clases
   `pp-*` en `components/portal/portal.css`. La home, la demo y `/tour-360/` siguen con la estética de Eclipse.

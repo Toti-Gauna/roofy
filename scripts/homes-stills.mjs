@@ -8,7 +8,7 @@
  * outside, «maqueta» is the cut-away model. Uses the preinstalled Playwright Chromium (software WebGL) and rolldown
  * (already in node_modules through Vitest). Run it again whenever a home, its scene or the engine changes:
  *   node scripts/homes-stills.mjs            (everything)
- *   node scripts/homes-stills.mjs alamos     (one listing; «hero» or «poster» for those two)
+ *   node scripts/homes-stills.mjs alamos     (one listing; «hero», «poster» or «spin» for those alone)
  */
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -43,7 +43,7 @@ writeFileSync(
    };
    const SHOT_ROOM: Record<string, string> = { exterior: '', balcon: 'balcon', patio: 'patio', galeria: 'galeria' };
 
-   function camFor(id: string, shot: string, aspect: number) {
+   function camFor(id: string, shot: string, aspect: number, turn = 0, elevation = 54) {
      const home = HOMES[id];
      if (shot === 'maqueta') {
        const c = coreBounds(home);
@@ -51,7 +51,7 @@ writeFileSync(
        const fov = 40;
        const half = Math.tan((fov * Math.PI) / 360);
        const dist = Math.max(diag / (2 * half), diag / (2 * half * aspect)) * 0.98;
-       const az = 200, el = 54;
+       const az = 200 + turn, el = elevation;
        const a = (az * Math.PI) / 180, e = (el * Math.PI) / 180;
        const tx = (c.x0 + c.x1) / 2, ty = 0.6, tz = (c.z0 + c.z1) / 2;
        return { cam: { x: tx - Math.sin(a) * Math.cos(e) * dist, y: ty + Math.sin(e) * dist, z: tz + Math.cos(a) * Math.cos(e) * dist, yaw: az, pitch: -el, fov }, cut: true };
@@ -71,6 +71,23 @@ writeFileSync(
      e.resize();
      const { cam, cut } = camFor(id, shot, c.clientWidth / c.clientHeight);
      e.render(cam, 1.0, { cutaway: cut });
+   };
+   /**
+    * The card's turning model: frame k of 12, the camera 30° further round the house each time. A home between party
+    * walls (the PH) would hide behind its neighbours: its camera rocks ±28° from higher up instead.
+    */
+   const ROCK: Record<string, { amp: number; el: number }> = { limonero: { amp: 28, el: 70 } };
+   let spinEngine: ReturnType<typeof createEngine> | null = null;
+   (window as any).spin = (id: string, k: number) => {
+     const c = document.querySelector('canvas')!;
+     if (!spinEngine) {
+       spinEngine = createEngine(c, HOMES[id], 'portal');
+       spinEngine.resize();
+     }
+     const rock = ROCK[id];
+     const turn = rock ? rock.amp * Math.sin((k / 12) * 2 * Math.PI) : k * 30;
+     const { cam, cut } = camFor(id, 'maqueta', c.clientWidth / c.clientHeight, turn, rock?.el);
+     spinEngine.render(cam, 1.0, { cutaway: cut });
    };
    (window as any).poster = () => {
      const c = document.querySelector('canvas')!;
@@ -128,6 +145,41 @@ async function render(w, h, call, args, out, smaller = []) {
   console.log(`Wrote ${out.slice(root.length + 1)}${smaller.length ? ` (+ ${smaller.join(', ')} px)` : ''}`);
 }
 
+/**
+ * The turning model of each card (public/propiedades/<id>/spin.webp): 12 frames of 512 × 320 side by side, the camera
+ * going round the cut-away house. The card steps through them with CSS (`.pp-spin`), only while the frame is seen.
+ */
+const SPIN_W = 512;
+const SPIN_H = 320;
+const STRIP = `import sys
+from PIL import Image
+out, frames = sys.argv[1], sys.argv[2:]
+ims = [Image.open(f).convert('RGB') for f in frames]
+strip = Image.new('RGB', (ims[0].width * len(ims), ims[0].height))
+for i, im in enumerate(ims):
+    strip.paste(im, (i * im.width, 0))
+strip.save(out, 'WEBP', quality=68, method=6)
+`;
+async function spin(id) {
+  writeFileSync(join(work, 'index.html'), `<!doctype html><body style="margin:0"><canvas style="width:${SPIN_W}px;height:${SPIN_H}px;display:block"></canvas><script src="bundle.js"></script>`);
+  const page = await browser.newPage({ viewport: { width: SPIN_W, height: SPIN_H }, deviceScaleFactor: 1 });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(`file://${work}/index.html`);
+  const frames = [];
+  for (let k = 0; k < 12; k++) {
+    await page.evaluate(([i, n]) => window.spin(i, n), [id, k]);
+    if (errors.length) throw new Error(errors.join('\n'));
+    const f = join(work, `spin-${k}.png`);
+    await page.screenshot({ path: f });
+    frames.push(f);
+  }
+  await page.close();
+  const out = join(root, 'public/propiedades', id, 'spin.webp');
+  execFileSync('python3', ['-I', '-c', STRIP, out, ...frames]);
+  console.log(`Wrote ${out.slice(root.length + 1)} (12 frames)`);
+}
+
 const probe = await browser.newPage();
 writeFileSync(join(work, 'index.html'), '<!doctype html><body><canvas></canvas><script src="bundle.js"></script>');
 await probe.goto(`file://${work}/index.html`);
@@ -136,9 +188,13 @@ await probe.close();
 
 for (const [id, shot] of shots) {
   if (only && only !== id && only !== 'poster') continue;
-  if (only === 'poster' || only === 'hero') break;
+  if (only === 'poster' || only === 'hero' || only === 'spin') break;
   mkdirSync(join(root, 'public/propiedades', id), { recursive: true });
   await render(1280, 800, 'shot', [id, shot], join(root, 'public/propiedades', id, `${shot}.webp`), [640]);
+}
+for (const id of [...new Set(shots.map(([id]) => id))]) {
+  if (only && only !== id && only !== 'spin') continue;
+  await spin(id);
 }
 const HERO = process.env.HERO ? JSON.parse(process.env.HERO) : ['alamos', { x: 0.5, y: 1.4, z: -15.2, yaw: 158, pitch: -2, fov: 54 }];
 if (!only || only === 'hero') {

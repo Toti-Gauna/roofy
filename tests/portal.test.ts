@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { routing } from '@/i18n/routing';
 import { HOMES } from '@/lib/homes';
@@ -36,6 +36,29 @@ describe('the demo portal', () => {
     }
     for (const w of [800, 1400]) expect(file(`propiedades/hero-${w}`), `hero-${w}`).toBe(true);
     expect(stills['propiedades/hero']).toMatch(/^data:image\/webp;base64,/);
+  });
+
+  it('has a turning model for every card and draws its icons itself', () => {
+    for (const l of LISTINGS) expect(existsSync(new URL(`../public/propiedades/${l.id}/spin.webp`, import.meta.url)), l.id).toBe(true);
+    // The portal's own icons (components/portal/glyphs.tsx): no icon library in its pages and components.
+    const files = [
+      ...readdirSync(new URL('../components/portal/', import.meta.url)).map((f) => `../components/portal/${f}`),
+      '../app/[locale]/propiedades/page.tsx',
+      '../app/[locale]/propiedades/[id]/page.tsx',
+      '../app/[locale]/propiedades/subastas/page.tsx',
+    ].filter((f) => /\.tsx?$/.test(f));
+    for (const f of files) expect(readFileSync(new URL(f, import.meta.url), 'utf8'), f).not.toMatch(/from 'lucide-react'/);
+  });
+
+  it('can count each price up to exactly what it says', () => {
+    // components/portal/data.ts splits «Base USD 135.000» around the bare number for `Tally`.
+    for (const locale of routing.locales) {
+      for (const l of LISTINGS) {
+        const price = formatMoney(l.price, locale);
+        const bare = formatMoney({ ...l.price, currency: 'ARS' }, locale).slice(2);
+        expect(price.endsWith(bare), `${locale} ${l.id}`).toBe(true);
+      }
+    }
   });
 
   it('puts every listing on the map, apart from the others', () => {

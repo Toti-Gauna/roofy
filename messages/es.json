@@ -1644,7 +1644,15 @@
       "expensas": "+ {amount} expensas",
       "base": "Base {amount}",
       "tour3d": "Recorrido 3D",
-      "open": "Ver {name}"
+      "open": "Ver {name}",
+      "save": "Guardar {name} en mi lista",
+      "savedNow": "{name} quedó en tu lista.",
+      "removedNow": "{name} salió de tu lista.",
+      "slides": "Imágenes de {name}",
+      "prev": "Imagen anterior",
+      "next": "Imagen siguiente",
+      "slide": "{n} de {total}",
+      "spin": "Maqueta 3D de {name}, girando"
     },
     "facts": {
       "covered": "{n} m² cub.",
@@ -1888,7 +1896,16 @@
       "mapNote": "Mapa ilustrativo de una ciudad ficticia.",
       "river": "Río Lumen",
       "park": "Parque Central",
-      "pin": "{name}: {price}"
+      "pin": "{name}: {price}",
+      "cleared": "Se borraron los filtros.",
+      "undo": "Deshacer",
+      "mine": "Mi lista",
+      "mineCount": "{n, plural, one {# guardada} other {# guardadas}}",
+      "mineOnly": "Ver solo mi lista",
+      "mineAll": "Ver todas",
+      "mineClear": "Borrar mi lista",
+      "mineNote": "Se guarda solo en este dispositivo.",
+      "mineEmpty": "Todavía no guardaste ninguna. Tocá el marcador de una tarjeta."
     },
     "finder": {
       "label": "Buscador",

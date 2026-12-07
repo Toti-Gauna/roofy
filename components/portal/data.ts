@@ -78,6 +78,14 @@ export interface CardData {
   priceNote?: string;
   facts: { key: FactKey; text: string }[];
   photo: StillSet;
+  /** The card's carousel: up to three pictures (the cut-away model turns in its own frame, `spin`). */
+  slides: { set: StillSet; shot: string }[];
+  /** 12 frames side by side (scripts/homes-stills.mjs). */
+  spin: string;
+  /** The price as a number and the words around it, so it can count up (`Tally`). */
+  priceValue: number;
+  priceAround: [string, string];
+  locale: string;
   photoAlt: string;
   planAlt: string;
   ambientes: number;
@@ -85,6 +93,12 @@ export interface CardData {
   features: string[];
   cocheras: number;
   map: [number, number];
+}
+
+/** «Base USD 135.000» around «135.000» → ['Base USD ', '']. */
+function around(text: string, number: string): [string, string] {
+  const at = text.indexOf(number);
+  return at < 0 ? [text, ''] : [text.slice(0, at), text.slice(at + number.length)];
 }
 
 export function cardData(t: T, l: Listing, locale: string, href: string): CardData {
@@ -105,6 +119,14 @@ export function cardData(t: T, l: Listing, locale: string, href: string): CardDa
     priceNote: note,
     facts: factList(t, l, true),
     photo: still(`${l.id}/${l.shots[0]}`),
+    slides: l.shots
+      .filter((s) => s !== 'maqueta')
+      .slice(0, 3)
+      .map((s) => ({ set: still(`${l.id}/${s}`), shot: s })),
+    spin: `${BASE_PATH}/propiedades/${l.id}/spin.webp`,
+    priceValue: l.price.amount,
+    priceAround: around(price, formatMoney({ ...l.price, currency: 'ARS' }, locale).slice(2)),
+    locale,
     photoAlt: t('card.photoAlt', { name }),
     planAlt: t('card.planAlt', { name }),
     ambientes: l.ambientes,
@@ -121,10 +143,33 @@ export interface CardText {
   plan: string;
   tour3d: string;
   demo: string;
-  /** «Ver {name}». */
+  /** The ones below carry `{name}` (and `{n}`, `{total}`), filled in the card. */
   open: string;
+  save: string;
+  savedNow: string;
+  removedNow: string;
+  slides: string;
+  prev: string;
+  next: string;
+  slide: string;
+  spin: string;
 }
 
 export function cardText(t: T): CardText {
-  return { photo: t('card.photo'), plan: t('card.plan'), tour3d: t('card.tour3d'), demo: t('demoBadge'), open: t('card.open', { name: '{name}' }) };
+  const name = { name: '{name}' };
+  return {
+    photo: t('card.photo'),
+    plan: t('card.plan'),
+    tour3d: t('card.tour3d'),
+    demo: t('demoBadge'),
+    open: t('card.open', name),
+    save: t('card.save', name),
+    savedNow: t('card.savedNow', name),
+    removedNow: t('card.removedNow', name),
+    slides: t('card.slides', name),
+    prev: t('card.prev'),
+    next: t('card.next'),
+    slide: t('card.slide', { n: '{n}', total: '{total}' }),
+    spin: t('card.spin', name),
+  };
 }
