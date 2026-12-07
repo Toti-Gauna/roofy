@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { ArrowRight, Check, ChevronRight, MapPin, MessageCircle, View } from 'lucide-react';
+import { I } from '@/components/portal/glyphs';
 import { routing, localeTags, type Locale } from '@/i18n/routing';
 import { PortalLink } from '@/components/SiteNav';
 import { HomeViewer } from '@/components/homes/HomeViewer';
@@ -11,7 +11,7 @@ import { decimal, roomName, viewerText } from '@/components/homes/viewerText';
 import { AuctionRoom } from '@/components/portal/AuctionRoom';
 import { CityMap } from '@/components/portal/CityMap';
 import { Enter } from '@/components/portal/Enter';
-import { CountUp } from '@/components/motion/CountUp';
+import { Tally } from '@/components/portal/Tally';
 import { cardData, cardText, factList, photoUrl, priceTexts, still } from '@/components/portal/data';
 import { FACT_ICON, FEATURE_ICON } from '@/components/portal/icons';
 import { ListingCard } from '@/components/portal/ListingCard';
@@ -94,11 +94,11 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
               <PortalLink locale={l}>{t('header.home')}</PortalLink>
             </li>
             <li aria-hidden>
-              <ChevronRight size={14} />
+              <I.chevronRight size={14} />
             </li>
             <li>{a ? <PortalLink locale={l} path="subastas/">{t('header.auctions')}</PortalLink> : t(`op.${listing.op}`)}</li>
             <li aria-hidden>
-              <ChevronRight size={14} />
+              <I.chevronRight size={14} />
             </li>
             <li aria-current="page">{name}</li>
           </ol>
@@ -122,7 +122,7 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
               </p>
               <h1 className="pp-title">{t(`listings.${id}.title`)}</h1>
               <p className="pp-place">
-                <MapPin aria-hidden size={16} />
+                <I.pin aria-hidden size={16} />
                 {name} · {place}
               </p>
               <p className="pp-price-mobile">
@@ -156,7 +156,7 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
               <h3 className="pp-h4">{t('listing.features')}</h3>
               <ul className="pp-features">
                 {listing.features.map((f) => {
-                  const Icon = FEATURE_ICON[f] ?? Check;
+                  const Icon = FEATURE_ICON[f] ?? I.check;
                   return (
                     <li key={f} data-pp-item="rise">
                       <span className="pp-icon pp-icon-sm">
@@ -181,7 +181,7 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
                 <p className="pp-price pp-price-xl">{price}</p>
                 {note ? <p className="pp-card-note">{note}</p> : null}
                 <a href="#recorrido" className="pp-btn pp-btn-solid pp-btn-block">
-                  <View aria-hidden size={18} />
+                  <I.tour aria-hidden size={18} />
                   {t('listing.visit')}
                 </a>
               </div>
@@ -201,7 +201,7 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
               </p>
               <p className="pp-note">{t('listing.contactNote')}</p>
               <a href={whatsappUrl(t('listing.ctaMessage'))} target="_blank" rel="noopener noreferrer" className="pp-btn pp-btn-line pp-btn-block">
-                <MessageCircle aria-hidden size={18} />
+                <I.chat aria-hidden size={18} />
                 {t('listing.cta')}
               </a>
             </div>
@@ -251,7 +251,7 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
                         <th scope="row">{roomName(th, r)}</th>
                         <td>{th('plan.size', { w: decimal(l, w), d: decimal(l, d) })}</td>
                         <td>
-                          <CountUp value={roomArea(r)} decimals={1} duration={1.2} locale={l} prefix={areaAround[0]} suffix={areaAround[1]} />
+                          <Tally value={roomArea(r)} decimals={1} locale={l} around={areaAround} />
                         </td>
                       </tr>
                     );
@@ -268,7 +268,7 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
             {t('listing.location')}
           </h2>
           <p className="pp-place">
-            <MapPin aria-hidden size={16} />
+            <I.pin aria-hidden size={16} />
             {place}
           </p>
           <CityMap
@@ -287,7 +287,7 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
             </h2>
             <PortalLink locale={l} className="pp-link">
               {t('listing.back')}
-              <ArrowRight aria-hidden size={16} />
+              <I.arrowRight aria-hidden size={16} />
             </PortalLink>
           </div>
           <ul className="pp-grid pp-grid-3">

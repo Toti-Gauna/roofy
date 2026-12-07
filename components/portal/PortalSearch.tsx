@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { List, Map as MapIcon, Search, X } from 'lucide-react';
+import { flushSync } from 'react-dom';
+import { I } from './glyphs';
 import type { Must } from '@/lib/homes/concierge';
 import type { Operation, PropertyType } from '@/lib/homes/listings';
 import { CityMap } from './CityMap';
@@ -10,6 +11,9 @@ import { Still } from './Still';
 import { EVERY_ICON } from './icons';
 import { ListingCard } from './ListingCard';
 import { useSectionEntry } from './Enter';
+import { Listbox } from './Listbox';
+import { useMyList } from './myList';
+import { Segmented } from './Segmented';
 
 export interface SearchText {
   hero: {
@@ -47,6 +51,16 @@ export interface SearchText {
     mapNote: string;
     river: string;
     park: string;
+    cleared: string;
+    undo: string;
+    mine: string;
+    /** `one` and `other`, with `#` for the number. */
+    mineCount: { one: string; other: string };
+    mineOnly: string;
+    mineAll: string;
+    mineClear: string;
+    mineNote: string;
+    mineEmpty: string;
   };
   types: Record<PropertyType, string>;
   ops: Record<Operation, string>;
@@ -74,6 +88,11 @@ interface Filters {
 }
 const NONE: Filters = { op: null, type: null, rooms: 0, zone: null, must: [] };
 const HASH_OP: Record<string, Operation> = { '#comprar': 'venta', '#alquilar': 'alquiler' };
+
+/** How long «Deshacer» stays after the filters are cleared, and a chip takes to leave. */
+const UNDO_MS = 6000;
+const LEAVE_MS = 200;
+const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const hasMust = (c: CardData, m: Must) => (m === 'cochera' ? c.cocheras > 0 : c.features.includes(m));
 
@@ -105,13 +124,27 @@ export function PortalSearch({
   const [sort, setSort] = useState<Sort>('featured');
   const [view, setView] = useState<'list' | 'map'>('list');
   const [hover, setHover] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState<string[]>([]);
+  const [undo, setUndo] = useState<Filters | null>(null);
+  const [onlyMine, setOnlyMine] = useState(false);
+  const [mineUndo, setMineUndo] = useState<string[] | null>(null);
+  const mine = useMyList();
   const resultsRef = useRef<HTMLElement>(null);
   useSectionEntry(resultsRef);
 
   const toResults = useCallback(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    resultsRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    resultsRef.current?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
   }, []);
+
+  // «Deshacer» goes away by itself.
+  useEffect(() => {
+    if (!undo && !mineUndo) return;
+    const t = window.setTimeout(() => {
+      setUndo(null);
+      setMineUndo(null);
+    }, UNDO_MS);
+    return () => window.clearTimeout(t);
+  }, [undo, mineUndo]);
 
   // The header's «Comprar» / «Alquilar», and the finder's «Verlas en el listado».
   useEffect(() => {
@@ -144,17 +177,53 @@ export function PortalSearch({
         (!filters.type || c.type === filters.type) &&
         c.ambientes >= filters.rooms &&
         (!filters.zone || c.id === filters.zone) &&
-        filters.must.every((m) => hasMust(c, m)),
+        filters.must.every((m) => hasMust(c, m)) &&
+        (!onlyMine || mine.ids.includes(c.id)),
     );
     if (sort === 'area') list.sort((a, b) => b.covered - a.covered);
     if (sort === 'rooms') list.sort((a, b) => b.ambientes - a.ambientes || b.covered - a.covered);
     return list;
-  }, [cards, filters, sort]);
+  }, [cards, filters, sort, onlyMine, mine.ids]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setFilters({ op: draft.op, type: draft.type || null, rooms: draft.rooms, zone: draft.zone || null, must: [] });
+    setUndo(null);
     toResults();
+  };
+
+  /** A chip leaves (fades and shrinks), then its filter goes. */
+  const drop = (keys: string[], then: () => void) => {
+    if (reduced()) return then();
+    setLeaving(keys);
+    window.setTimeout(() => {
+      setLeaving([]);
+      then();
+    }, LEAVE_MS);
+  };
+  const clearAll = () => {
+    const before = filters;
+    drop(
+      active.map((a) => a.key),
+      () => {
+        setFilters(NONE);
+        setUndo(before);
+      },
+    );
+  };
+  const clearMine = () => {
+    setMineUndo(mine.ids);
+    setOnlyMine(false);
+    mine.clear();
+  };
+
+  /** Lista ↔ Mapa on narrow screens: one view gives way to the other (View Transitions, where the browser has them). */
+  const switchView = (v: 'list' | 'map') => {
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+    if (!doc.startViewTransition || reduced()) return setView(v);
+    document.documentElement.dataset.ppTo = v;
+    const done = doc.startViewTransition(() => flushSync(() => setView(v))) as { finished?: Promise<void> };
+    done.finished?.finally(() => delete document.documentElement.dataset.ppTo);
   };
 
   const active: { key: string; label: string; clear: () => void }[] = [];
@@ -168,11 +237,12 @@ export function PortalSearch({
   for (const m of filters.must) active.push({ key: m, label: text.must[m], clear: () => setFilters((f) => ({ ...f, must: f.must.filter((x) => x !== m) })) });
 
   const count = (shown.length === 1 ? text.results.count.one : text.results.count.other).replace('#', String(shown.length));
-  const tabs: [Operation, string][] = [
-    ['venta', text.hero.buy],
-    ['alquiler', text.hero.rent],
-    ['subasta', text.hero.auctions],
+  const tabs: { value: Operation; label: string }[] = [
+    { value: 'venta', label: text.hero.buy },
+    { value: 'alquiler', label: text.hero.rent },
+    { value: 'subasta', label: text.hero.auctions },
   ];
+  const mineCount = (mine.ids.length === 1 ? text.results.mineCount.one : text.results.mineCount.other).replace('#', String(mine.ids.length));
 
   return (
     <>
@@ -184,49 +254,28 @@ export function PortalSearch({
         </div>
 
         <form className="pp-search" role="search" aria-label={text.hero.search} onSubmit={submit}>
-          <div role="radiogroup" aria-label={text.hero.tabs} className="pp-search-tabs">
-            {tabs.map(([op, label]) => (
-              <button key={op} type="button" role="radio" aria-checked={draft.op === op} onClick={() => setDraft((d) => ({ ...d, op }))}>
-                {label}
-              </button>
-            ))}
-          </div>
+          <Segmented options={tabs} value={draft.op} onChange={(op) => setDraft((d) => ({ ...d, op }))} label={text.hero.tabs} className="pp-search-tabs" />
           <div className="pp-search-fields">
-            <label className="pp-field">
-              <span>{text.hero.type}</span>
-              <select value={draft.type} onChange={(e) => setDraft((d) => ({ ...d, type: e.target.value as PropertyType | '' }))}>
-                <option value="">{text.hero.anyType}</option>
-                {(['casa', 'departamento', 'ph'] as const).map((t) => (
-                  <option key={t} value={t}>
-                    {text.types[t]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="pp-field">
-              <span>{text.hero.rooms}</span>
-              <select value={draft.rooms} onChange={(e) => setDraft((d) => ({ ...d, rooms: Number(e.target.value) }))}>
-                <option value={0}>{text.hero.anyRooms}</option>
-                {[2, 3, 4, 5].map((n) => (
-                  <option key={n} value={n}>
-                    {text.hero.roomsMin.replace('{n}', String(n))}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="pp-field">
-              <span>{text.hero.barrio}</span>
-              <select value={draft.zone} onChange={(e) => setDraft((d) => ({ ...d, zone: e.target.value }))}>
-                <option value="">{text.hero.anyBarrio}</option>
-                {cards.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.barrio}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Listbox
+              label={text.hero.type}
+              value={draft.type}
+              onChange={(type) => setDraft((d) => ({ ...d, type }))}
+              options={[{ value: '' as const, label: text.hero.anyType }, ...(['casa', 'departamento', 'ph'] as const).map((t) => ({ value: t, label: text.types[t] }))]}
+            />
+            <Listbox
+              label={text.hero.rooms}
+              value={draft.rooms}
+              onChange={(rooms) => setDraft((d) => ({ ...d, rooms }))}
+              options={[{ value: 0, label: text.hero.anyRooms }, ...[2, 3, 4, 5].map((n) => ({ value: n, label: text.hero.roomsMin.replace('{n}', String(n)) }))]}
+            />
+            <Listbox
+              label={text.hero.barrio}
+              value={draft.zone}
+              onChange={(zone) => setDraft((d) => ({ ...d, zone }))}
+              options={[{ value: '', label: text.hero.anyBarrio }, ...cards.map((c) => ({ value: c.id, label: c.barrio }))]}
+            />
             <button type="submit" className="pp-btn pp-btn-solid pp-search-go">
-              <Search aria-hidden size={18} />
+              <I.search aria-hidden size={18} />
               {text.hero.go}
             </button>
           </div>
@@ -259,44 +308,98 @@ export function PortalSearch({
             </p>
           </div>
           <div className="pp-results-tools">
-            <label className="pp-field pp-field-inline">
-              <span>{text.results.sort}</span>
-              <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-                <option value="featured">{text.results.sortFeatured}</option>
-                <option value="area">{text.results.sortArea}</option>
-                <option value="rooms">{text.results.sortRooms}</option>
-              </select>
-            </label>
-            <div role="group" aria-label={text.results.view} className="pp-seg pp-view-switch">
-              <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>
-                <List aria-hidden size={16} />
-                {text.results.list}
-              </button>
-              <button type="button" aria-pressed={view === 'map'} onClick={() => setView('map')}>
-                <MapIcon aria-hidden size={16} />
-                {text.results.map}
-              </button>
-            </div>
+            <Listbox
+              inline
+              label={text.results.sort}
+              value={sort}
+              onChange={setSort}
+              options={[
+                { value: 'featured' as Sort, label: text.results.sortFeatured },
+                { value: 'area' as Sort, label: text.results.sortArea },
+                { value: 'rooms' as Sort, label: text.results.sortRooms },
+              ]}
+            />
+            <Segmented
+              size="sm"
+              label={text.results.view}
+              className="pp-view-switch"
+              value={view}
+              onChange={switchView}
+              options={[
+                {
+                  value: 'list',
+                  label: (
+                    <>
+                      <I.list aria-hidden size={16} />
+                      {text.results.list}
+                    </>
+                  ),
+                },
+                {
+                  value: 'map',
+                  label: (
+                    <>
+                      <I.map aria-hidden size={16} />
+                      {text.results.map}
+                    </>
+                  ),
+                },
+              ]}
+            />
           </div>
         </div>
 
         {active.length ? (
           <ul className="pp-active">
             {active.map((a) => (
-              <li key={a.key}>
-                <button type="button" onClick={a.clear}>
+              <li key={a.key} data-leaving={leaving.includes(a.key) ? 'true' : undefined}>
+                <button type="button" onClick={() => drop([a.key], a.clear)}>
                   {a.label}
-                  <X aria-hidden size={14} />
+                  <I.close aria-hidden size={14} />
                   <span className="sr-only">×</span>
                 </button>
               </li>
             ))}
             <li>
-              <button type="button" className="pp-active-reset" onClick={() => setFilters(NONE)}>
+              <button type="button" className="pp-active-reset" onClick={clearAll}>
                 {text.results.reset}
               </button>
             </li>
           </ul>
+        ) : undo || mineUndo ? (
+          <p className="pp-undo" role="status">
+            {undo ? text.results.cleared : text.results.mineClear}
+            <button
+              type="button"
+              onClick={() => {
+                if (undo) setFilters(undo);
+                if (mineUndo) mine.restore(mineUndo);
+                setUndo(null);
+                setMineUndo(null);
+              }}
+            >
+              <I.reset aria-hidden size={15} />
+              {text.results.undo}
+            </button>
+          </p>
+        ) : null}
+
+        {mine.ids.length || onlyMine ? (
+          <div className="pp-mine">
+            <I.save aria-hidden size={18} />
+            <span className="pp-mine-count">
+              {text.results.mine} · {mineCount}
+            </span>
+            <button type="button" className="pp-mine-toggle" aria-pressed={onlyMine} onClick={() => setOnlyMine((o) => !o)}>
+              {onlyMine ? text.results.mineAll : text.results.mineOnly}
+            </button>
+            {mine.ids.length ? (
+              <button type="button" className="pp-mine-clear" onClick={clearMine}>
+                {text.results.mineClear}
+              </button>
+            ) : null}
+            <span className="pp-mine-note">{text.results.mineNote}</span>
+          </div>
         ) : null}
 
         <div className="pp-results-body">
@@ -311,8 +414,15 @@ export function PortalSearch({
               </ul>
             ) : (
               <div className="pp-empty">
-                <p>{text.results.empty}</p>
-                <button type="button" className="pp-btn pp-btn-line" onClick={() => setFilters(NONE)}>
+                <p>{onlyMine && !mine.ids.length ? text.results.mineEmpty : text.results.empty}</p>
+                <button
+                  type="button"
+                  className="pp-btn pp-btn-line"
+                  onClick={() => {
+                    setFilters(NONE);
+                    setOnlyMine(false);
+                  }}
+                >
                   {text.results.reset}
                 </button>
               </div>

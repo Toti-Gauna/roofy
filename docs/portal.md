@@ -25,6 +25,24 @@ clara**, aparte del sitio oscuro de Eclipse (la home, la demo de Lumen y `/tour-
   secciones entran una vez con `Enter` / `useSectionEntry` (`components/portal/Enter.tsx`) y `data-pp-item` (`rise`, `open`,
   `draw`, `drop`); la portada entra solo con CSS desde el primer cuadro y el título nunca se mueve.
 
+## Íconos, controles y tarjeta (tramo B de la fase P)
+
+- **Íconos propios** (`components/portal/glyphs.tsx`, `<I.search size={18} aria-hidden />`): 48 dibujados para el portal en la
+  grilla de 24, trazo de 1,5 px. En el portal no se importa `lucide-react` (`tests/portal.test.ts` lo controla); el resto del
+  sitio lo sigue usando.
+- **Controles:** `Segmented` (Comprar / Alquilar / Subastas, Lista / Mapa: grupo de radios con flechas y un indicador que se
+  desliza con `clip-path`), `Listbox` (reemplaza a los `<select>`: teclado como un select nativo, búsqueda por letra; en
+  celular, hoja desde abajo). Los chips de filtros entran y salen animados; «Ver todas» ofrece «Deshacer» durante 6 s. Botones:
+  presión, un brillo que pasa solo en el acento y el estado «hecho» (`data-state="done"`, la oferta de la subasta).
+- **Tarjeta 2.0** (`ListingCard.tsx`): carrusel que se desliza o se arrastra con el mouse (hasta tres fotos, la maqueta que gira
+  y el plano), «Guardar» y el precio que corre la primera vez (`Tally`, sin GSAP). Cada cuadro carga recién cuando el visitante
+  se acerca (hover, toque o foco): la portada pesa lo mismo que antes. La maqueta que gira es una tira de 12 cuadros
+  (`public/propiedades/<id>/spin.webp`, `node scripts/homes-stills.mjs spin`) que avanza con CSS solo mientras se ve; el PH se
+  balancea ±28° en vez de dar la vuelta (los vecinos lo taparían).
+- **Mi lista** (`myList.ts`): lo guardado queda solo en este navegador (`localStorage`, `pp:mi-lista`), nunca se envía, con
+  «Ver solo mi lista», «Borrar mi lista» y «Deshacer».
+- **Lista ↔ Mapa** en celular cambia con View Transitions donde el navegador las tiene (si no, al instante).
+
 ## Páginas
 
 - `/<idioma>/propiedades/` — portada con la foto y el buscador encima (Comprar / Alquilar / Subastas, tipo, ambientes, barrio),

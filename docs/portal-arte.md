@@ -93,6 +93,14 @@ dónde se dibuja y, mientras carga, su placeholder borroso embebido (`lib/homes/
 
 Con movimiento reducido: el cuadro final de cada momento, sin transiciones.
 
+## 7 bis. Íconos y controles
+
+- Íconos: los del portal (`components/portal/glyphs.tsx`), nunca de una librería. Trazo de 1,5 px, puntas y uniones redondas,
+  2 px de aire en la grilla de 24; dibujo de arquitecto, no de app. Un ícono que dice algo solo lleva texto al lado o un
+  `aria-label` en su botón.
+- Una elección entre pocas opciones es un `Segmented`; una lista, un `Listbox`. Ningún `<select>` nativo en el portal.
+- Lo que se guarda o se borra se puede deshacer, y lo que se guarda queda en el dispositivo.
+
 ## 8. Medición
 
 `node scripts/portal-perf.mjs` (con el sitio construido y servido en `:4173`) mide cada página en escritorio y en un Pixel 7
@@ -104,5 +112,7 @@ con red lenta y CPU 4× más lenta. Línea de base del tramo A (06/12/2026, serv
 | Aviso (Aurora) | 92 ms | 2,0 s | 0 | 671 KB | 92 KB |
 | Subastas | 108 ms | 1,3 s | 0 | 469 KB | 64 KB |
 
-Con `srcset`, la portada en un celular baja 18 KB en vez de los 83 KB de antes. Ningún tramo siguiente debería empeorar el
+Con `srcset`, la portada en un celular baja 18 KB en vez de los 83 KB de antes. Tramo B (07/12/2026): mismo LCP (2,1–2,5 s
+en el Pixel 7 entre corridas) y mismas imágenes en la portada (los cuadros del carrusel cargan a pedido); el aviso baja de 671 a
+538 KB de JS al cambiar `CountUp` (GSAP) por `Tally`. Ningún tramo siguiente debería empeorar el
 LCP del Pixel 7 en más de 10 % ni mover el CLS de 0 sin anotarlo acá.

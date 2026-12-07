@@ -1644,7 +1644,15 @@
       "expensas": "+ {amount} building fees",
       "base": "Opening bid {amount}",
       "tour3d": "3D tour",
-      "open": "See {name}"
+      "open": "See {name}",
+      "save": "Save {name} to my list",
+      "savedNow": "{name} is in your list.",
+      "removedNow": "{name} left your list.",
+      "slides": "Pictures of {name}",
+      "prev": "Previous picture",
+      "next": "Next picture",
+      "slide": "{n} of {total}",
+      "spin": "3D model of {name}, turning"
     },
     "facts": {
       "covered": "{n} m² indoor",
@@ -1888,7 +1896,16 @@
       "mapNote": "Illustrative map of a fictitious city.",
       "river": "Lumen River",
       "park": "Central Park",
-      "pin": "{name}: {price}"
+      "pin": "{name}: {price}",
+      "cleared": "Filters cleared.",
+      "undo": "Undo",
+      "mine": "My list",
+      "mineCount": "{n, plural, one {# saved} other {# saved}}",
+      "mineOnly": "Show only my list",
+      "mineAll": "Show all",
+      "mineClear": "Clear my list",
+      "mineNote": "Saved only on this device.",
+      "mineEmpty": "You haven’t saved any yet. Tap the bookmark on a card."
     },
     "finder": {
       "label": "Finder",

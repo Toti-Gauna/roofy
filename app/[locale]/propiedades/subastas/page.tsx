@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { ArrowRight, Gavel, MapPin, MessageCircle } from 'lucide-react';
+import { I } from '@/components/portal/glyphs';
 import { routing, localeTags, type Locale } from '@/i18n/routing';
 import { PortalLink } from '@/components/SiteNav';
 import { factList, still } from '@/components/portal/data';
@@ -94,7 +94,7 @@ export default async function AuctionsPage({ params }: { params: Promise<{ local
                   <div className="pp-lot-row-body">
                     <p className="pp-tags">
                       <span className="pp-pill" data-op="subasta">
-                        <Gavel aria-hidden size={13} />
+                        <I.gavel aria-hidden size={13} />
                         {t('card.live')}
                       </span>
                       <span className="pp-pill pp-pill-quiet">{t(`type.${x.type}`)}</span>
@@ -102,7 +102,7 @@ export default async function AuctionsPage({ params }: { params: Promise<{ local
                     </p>
                     <h2 className="pp-lot-row-title">{t(`listings.${x.id}.title`)}</h2>
                     <p className="pp-place">
-                      <MapPin aria-hidden size={16} />
+                      <I.pin aria-hidden size={16} />
                       {name} · {t('place', { barrio: t(`listings.${x.id}.barrio`), city: t('city') })}
                     </p>
                     <dl className="pp-lot-figures">
@@ -128,7 +128,7 @@ export default async function AuctionsPage({ params }: { params: Promise<{ local
                     </ul>
                     <PortalLink locale={l} path={`${x.id}/`} hash="subasta" className="pp-btn pp-btn-solid">
                       {t('auctions.go')}
-                      <ArrowRight aria-hidden size={18} />
+                      <I.arrowRight aria-hidden size={18} />
                     </PortalLink>
                   </div>
                 </li>
@@ -147,7 +147,7 @@ export default async function AuctionsPage({ params }: { params: Promise<{ local
             </div>
             <div className="pp-agencies-actions">
               <a href={whatsappUrl(t('agencies.message'))} target="_blank" rel="noopener noreferrer" className="pp-btn pp-btn-line">
-                <MessageCircle aria-hidden size={18} />
+                <I.chat aria-hidden size={18} />
                 {t('agencies.whatsapp')}
               </a>
             </div>
