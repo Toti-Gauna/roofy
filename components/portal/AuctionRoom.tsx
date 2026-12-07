@@ -187,6 +187,8 @@ export function AuctionRoom({ auction, locale, text }: { auction: Auction; local
   const left = endAt - now;
   const reserveMet = !!current && current.amount >= auction.reserve;
   const visitorLeads = current?.who === -1;
+  // The button that placed the bid says so for a moment (the «done» state of the portal's buttons).
+  const justBid = visitorLeads && !!current && now - current.at < 1400;
   const next = nextAmount(current);
   const recentlyExtended = extendedAt > 0 && now - extendedAt < 4000;
   const watchers = auction.bidders * 4 + 7;
@@ -281,7 +283,8 @@ export function AuctionRoom({ auction, locale, text }: { auction: Auction; local
           </p>
           {recentlyExtended ? <p className="auc-extended">{fill(text.extended, { s: auction.extendWithin })}</p> : null}
           <div className="auc-actions">
-            <button type="button" className="pp-btn pp-btn-solid" disabled={visitorLeads} onClick={() => userBid(next)}>
+            <button type="button" className="pp-btn pp-btn-solid" disabled={visitorLeads} data-state={justBid ? 'done' : undefined} onClick={() => userBid(next)}>
+              {justBid ? <I.check aria-hidden size={18} /> : null}
               {fill(text.bid, { amount: money(next) })}
             </button>
             <button type="button" className="pp-btn pp-btn-line pp-btn-sm" disabled={visitorLeads} onClick={() => userBid(next + auction.increment)}>
