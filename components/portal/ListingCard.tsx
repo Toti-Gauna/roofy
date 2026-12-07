@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Image as ImageIcon, LayoutGrid, MapPin, View } from 'lucide-react';
+import { I } from './glyphs';
 import { HOMES } from '@/lib/homes';
 import { PlanView } from '@/components/homes/PlanView';
 import type { CardData, CardText } from './data';
@@ -50,7 +50,7 @@ export function ListingCard({
             {card.opLabel}
           </span>
           <span className="pp-pill pp-pill-glass">
-            <View aria-hidden size={13} />
+            <I.tour aria-hidden size={13} />
             {text.tour3d}
           </span>
         </div>
@@ -58,11 +58,11 @@ export function ListingCard({
         {sizes === 'lg' ? (
           <div role="group" aria-label={card.name} className="pp-card-switch">
             <button type="button" aria-pressed={!plan} onClick={() => setPlan(false)}>
-              <ImageIcon aria-hidden size={14} />
+              <I.photo aria-hidden size={14} />
               {text.photo}
             </button>
             <button type="button" aria-pressed={plan} onClick={() => setPlan(true)}>
-              <LayoutGrid aria-hidden size={14} />
+              <I.plan aria-hidden size={14} />
               {text.plan}
             </button>
           </div>
@@ -79,7 +79,7 @@ export function ListingCard({
           </a>
         </h3>
         <p className="pp-card-place">
-          <MapPin aria-hidden size={14} />
+          <I.pin aria-hidden size={14} />
           {card.name} · {card.place}
         </p>
         <ul className="pp-card-facts">

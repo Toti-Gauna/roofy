@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { List, Map as MapIcon, Search, X } from 'lucide-react';
+import { I } from './glyphs';
 import type { Must } from '@/lib/homes/concierge';
 import type { Operation, PropertyType } from '@/lib/homes/listings';
 import { CityMap } from './CityMap';
@@ -226,7 +226,7 @@ export function PortalSearch({
               </select>
             </label>
             <button type="submit" className="pp-btn pp-btn-solid pp-search-go">
-              <Search aria-hidden size={18} />
+              <I.search aria-hidden size={18} />
               {text.hero.go}
             </button>
           </div>
@@ -269,11 +269,11 @@ export function PortalSearch({
             </label>
             <div role="group" aria-label={text.results.view} className="pp-seg pp-view-switch">
               <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>
-                <List aria-hidden size={16} />
+                <I.list aria-hidden size={16} />
                 {text.results.list}
               </button>
               <button type="button" aria-pressed={view === 'map'} onClick={() => setView('map')}>
-                <MapIcon aria-hidden size={16} />
+                <I.map aria-hidden size={16} />
                 {text.results.map}
               </button>
             </div>
@@ -286,7 +286,7 @@ export function PortalSearch({
               <li key={a.key}>
                 <button type="button" onClick={a.clear}>
                   {a.label}
-                  <X aria-hidden size={14} />
+                  <I.close aria-hidden size={14} />
                   <span className="sr-only">×</span>
                 </button>
               </li>

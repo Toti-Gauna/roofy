@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Clock3, Gavel, RotateCcw, Users } from 'lucide-react';
+import { I } from './glyphs';
 import { formatMoney, type Auction } from '@/lib/homes/listings';
 
 export interface AuctionText {
@@ -204,7 +204,7 @@ export function AuctionRoom({ auction, locale, text }: { auction: Auction; local
       <div className="auc" data-phase="idle">
         <div className="auc-head">
           <p className="auc-title">
-            <Gavel aria-hidden size={18} />
+            <I.gavel aria-hidden size={18} />
             {text.title}
           </p>
           <span className="pp-demo">{text.demoBadge}</span>
@@ -231,7 +231,7 @@ export function AuctionRoom({ auction, locale, text }: { auction: Auction; local
     <div className="auc" data-phase={phase}>
       <div className="auc-head">
         <p className="auc-title">
-          <Gavel aria-hidden size={18} />
+          <I.gavel aria-hidden size={18} />
           {text.title}
         </p>
         <span className="pp-demo">{text.demoBadge}</span>
@@ -248,7 +248,7 @@ export function AuctionRoom({ auction, locale, text }: { auction: Auction; local
               : text.noSale}
           </p>
           <button type="button" className="pp-btn pp-btn-line pp-btn-sm" onClick={enter}>
-            <RotateCcw aria-hidden size={16} />
+            <I.reset aria-hidden size={16} />
             {text.again}
           </button>
         </div>
@@ -263,7 +263,7 @@ export function AuctionRoom({ auction, locale, text }: { auction: Auction; local
             </div>
             <div>
               <dt>
-                <Clock3 aria-hidden size={14} /> {text.timeLeft}
+                <I.clock aria-hidden size={14} /> {text.timeLeft}
               </dt>
               <dd className="readout auc-clock" data-urgent={left < auction.extendWithin * 1000 ? 'true' : undefined}>
                 <time>{mmss(left)}</time>
@@ -276,7 +276,7 @@ export function AuctionRoom({ auction, locale, text }: { auction: Auction; local
               {reserveMet ? text.reserveMet : text.reserveNot}
             </span>
             <span className="auc-watchers">
-              <Users aria-hidden size={14} /> {fill(text.watchers, { n: watchers })}
+              <I.people aria-hidden size={14} /> {fill(text.watchers, { n: watchers })}
             </span>
           </p>
           {recentlyExtended ? <p className="auc-extended">{fill(text.extended, { s: auction.extendWithin })}</p> : null}

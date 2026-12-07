@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, Check, MapPin, RotateCcw, Send } from 'lucide-react';
+import { I } from './glyphs';
 import { PACE, thinkMs, typeCps } from '@/components/demos/kit/pace';
 import { MUSTS, fits, isEmpty, readWish, type Fit, type Must, type Wish, type Words } from '@/lib/homes/concierge';
 import type { Listing, Operation, PropertyType } from '@/lib/homes/listings';
@@ -276,14 +276,14 @@ export function Finder({ listings, cards, text, examples }: { listings: Listing[
                         </p>
                         <p className="pp-fit-title">{c.title}</p>
                         <p className="pp-fit-place">
-                          <MapPin aria-hidden size={13} />
+                          <I.pin aria-hidden size={13} />
                           {c.place}
                         </p>
                         {lacks.length ? (
                           <p className="pp-fit-miss">{text.missing.replace('{list}', joinList(lacks, text.and))}</p>
                         ) : (
                           <p className="pp-fit-ok">
-                            <Check aria-hidden size={13} />
+                            <I.check aria-hidden size={13} />
                             {joinList(
                               f.ok.map((k) => (k === 'op' && wish.op ? text.wishOp[wish.op] : k === 'type' && wish.type ? text.wishType[wish.type] : k === 'rooms' && wish.rooms ? text.wishRooms.replace('{n}', String(wish.rooms)) : text.must[k as Must] ?? k)),
                               text.and,
@@ -292,7 +292,7 @@ export function Finder({ listings, cards, text, examples }: { listings: Listing[
                         )}
                         <a href={c.href} className="pp-fit-link">
                           {text.open}
-                          <ArrowUpRight aria-hidden size={14} />
+                          <I.arrowUpRight aria-hidden size={14} />
                         </a>
                       </div>
                     </li>
@@ -335,7 +335,7 @@ export function Finder({ listings, cards, text, examples }: { listings: Listing[
                 aria-pressed={picked.includes(m)}
                 onClick={() => setPicked((p) => (p.includes(m) ? p.filter((x) => x !== m) : [...p, m]))}
               >
-                {picked.includes(m) ? <Check aria-hidden size={14} /> : null}
+                {picked.includes(m) ? <I.check aria-hidden size={14} /> : null}
                 {text.mustChip[m]}
               </button>
             ))}
@@ -352,7 +352,7 @@ export function Finder({ listings, cards, text, examples }: { listings: Listing[
               </button>
             ) : null}
             <button type="button" className="pp-chip" onClick={restart}>
-              <RotateCcw aria-hidden size={14} />
+              <I.reset aria-hidden size={14} />
               {text.restart}
             </button>
           </div>
@@ -378,7 +378,7 @@ export function Finder({ listings, cards, text, examples }: { listings: Listing[
           </label>
           <input id="pp-chat-text" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={text.placeholder} autoComplete="off" maxLength={160} />
           <button type="submit" className="pp-chat-send" disabled={!draft.trim() || busy} aria-label={text.send}>
-            <Send aria-hidden size={18} />
+            <I.send aria-hidden size={18} />
           </button>
         </form>
       </div>

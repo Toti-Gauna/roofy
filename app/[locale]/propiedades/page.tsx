@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { ArrowRight, Gavel, MessageCircle } from 'lucide-react';
+import { I } from '@/components/portal/glyphs';
 import { routing, localeTags, type Locale } from '@/i18n/routing';
 import { DemoLink, PortalLink, Tour360Link } from '@/components/SiteNav';
 import { cardData, cardText, still } from '@/components/portal/data';
@@ -79,7 +79,7 @@ export default async function PortalPage({ params }: { params: Promise<{ locale:
               <p className="pp-hero-lead">{t('hero.lead')}</p>
               <a href="#buscador" className="pp-hero-link">
                 {t('hero.finderLink')}
-                <ArrowRight aria-hidden size={16} />
+                <I.arrowRight aria-hidden size={16} />
               </a>
             </>
           }
@@ -108,7 +108,7 @@ export default async function PortalPage({ params }: { params: Promise<{ locale:
           <div className="pp-band-in container-x">
             <div className="pp-band-copy" data-pp-item="rise">
               <p className="pp-kicker pp-kicker-light">
-                <Gavel aria-hidden size={16} />
+                <I.gavel aria-hidden size={16} />
                 {t('band.label')}
               </p>
               <h2 id="pp-band-title" className="pp-h2 pp-h2-xl">
@@ -117,7 +117,7 @@ export default async function PortalPage({ params }: { params: Promise<{ locale:
               <p className="pp-lead">{t('band.text')}</p>
               <PortalLink locale={l} path="subastas/" className="pp-btn pp-btn-ivory">
                 {t('band.cta')}
-                <ArrowRight aria-hidden size={18} />
+                <I.arrowRight aria-hidden size={18} />
               </PortalLink>
             </div>
             <ul className="pp-band-list">
@@ -137,7 +137,7 @@ export default async function PortalPage({ params }: { params: Promise<{ locale:
                         <span className="pp-price">{c.price}</span>
                         <span className="pp-lot-go">
                           {t('band.room')}
-                          <ArrowRight aria-hidden size={16} />
+                          <I.arrowRight aria-hidden size={16} />
                         </span>
                       </span>
                     </span>
@@ -188,7 +188,7 @@ export default async function PortalPage({ params }: { params: Promise<{ locale:
             </div>
             <div className="pp-agencies-actions">
               <a href={whatsappUrl(t('agencies.message'))} target="_blank" rel="noopener noreferrer" className="pp-btn pp-btn-solid">
-                <MessageCircle aria-hidden size={18} />
+                <I.chat aria-hidden size={18} />
                 {t('agencies.whatsapp')}
               </a>
               <DemoLink locale={l} className="pp-btn pp-btn-line">

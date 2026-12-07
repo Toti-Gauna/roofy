@@ -1,6 +1,6 @@
 'use client';
 
-import { Box, Route, View } from 'lucide-react';
+import { I } from './glyphs';
 import { VIEWER_MODE_EVENT, type ViewerMode } from '@/components/homes/HomeViewer';
 import type { StillSet } from './data';
 import { Still } from './Still';
@@ -35,15 +35,15 @@ export function ListingGallery({
       <span className="pp-demo pp-gallery-demo">{demo}</span>
       <div className="pp-gallery-actions">
         <button type="button" onClick={() => open('tour')}>
-          <View aria-hidden size={16} />
+          <I.tour aria-hidden size={16} />
           {text.tour}
         </button>
         <button type="button" onClick={() => open('model')}>
-          <Box aria-hidden size={16} />
+          <I.model aria-hidden size={16} />
           {text.model}
         </button>
         <button type="button" onClick={() => open('walk')}>
-          <Route aria-hidden size={16} />
+          <I.walk aria-hidden size={16} />
           {text.walk}
         </button>
       </div>

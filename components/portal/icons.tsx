@@ -1,75 +1,47 @@
-import {
-  Armchair,
-  Bath,
-  BedDouble,
-  Box,
-  Building2,
-  Car,
-  ChefHat,
-  Compass,
-  DoorOpen,
-  Fence,
-  Flame,
-  Hourglass,
-  LandPlot,
-  Layers,
-  type LucideIcon,
-  Maximize2,
-  Mountain,
-  Route,
-  Ruler,
-  ShieldCheck,
-  SquareDashed,
-  Sun,
-  Toilet,
-  Trees,
-  Umbrella,
-  View,
-  Waves,
-} from 'lucide-react';
+import { I, type PortalIcon } from './glyphs';
 import type { FactKey } from './data';
 
 /** The icon of each fact of a listing's sheet. */
-export const FACT_ICON: Record<FactKey, LucideIcon> = {
-  covered: Ruler,
-  semi: Umbrella,
-  lot: LandPlot,
-  total: Maximize2,
-  ambientes: DoorOpen,
-  dormitorios: BedDouble,
-  banos: Bath,
-  toilettes: Toilet,
-  cocheras: Car,
-  age: Hourglass,
-  orientation: Compass,
+export const FACT_ICON: Record<FactKey, PortalIcon> = {
+  covered: I.ruler,
+  semi: I.gallery,
+  lot: I.lot,
+  total: I.expand,
+  ambientes: I.door,
+  dormitorios: I.bed,
+  banos: I.bath,
+  toilettes: I.toilet,
+  cocheras: I.car,
+  age: I.hourglass,
+  orientation: I.compass,
 };
 
 /** The icon of each feature (`portal.features.<key>`). */
-export const FEATURE_ICON: Record<string, LucideIcon> = {
-  pileta: Waves,
-  deck: Layers,
-  cocinaIntegrada: ChefHat,
-  placard: SquareDashed,
-  luminoso: Sun,
-  jardin: Trees,
-  balcon: Building2,
-  vistaRio: Mountain,
-  banera: Bath,
-  amenities: Armchair,
-  seguridad: ShieldCheck,
-  patio: Fence,
-  parrilla: Flame,
-  techosAltos: Maximize2,
-  pinotea: Layers,
-  sinExpensas: ShieldCheck,
-  reciclado: Sun,
-  galeria: Umbrella,
-  suite: BedDouble,
-  cocinaIsla: ChefHat,
+export const FEATURE_ICON: Record<string, PortalIcon> = {
+  pileta: I.pool,
+  deck: I.deck,
+  cocinaIntegrada: I.kitchen,
+  placard: I.wardrobe,
+  luminoso: I.sun,
+  jardin: I.tree,
+  balcon: I.balcony,
+  vistaRio: I.riverView,
+  banera: I.bath,
+  amenities: I.armchair,
+  seguridad: I.shield,
+  patio: I.fence,
+  parrilla: I.flame,
+  techosAltos: I.tall,
+  pinotea: I.deck,
+  sinExpensas: I.shield,
+  reciclado: I.sun,
+  galeria: I.gallery,
+  suite: I.bed,
+  cocinaIsla: I.kitchen,
 };
 
 /** What every listing brings: tour, model, plan, walk. */
-export const EVERY_ICON = { tour: View, model: Box, plan: Ruler, walk: Route } as const;
+export const EVERY_ICON = { tour: I.tour, model: I.model, plan: I.plan, walk: I.walk } as const;
 
 /** The portal's mark: a roof line over a disc, the eclipse. */
 export function Mark({ className = '' }: { className?: string }) {
