@@ -9,12 +9,16 @@ import { cardData, cardText, still } from '@/components/portal/data';
 import { Still } from '@/components/portal/Still';
 import { Enter } from '@/components/portal/Enter';
 import { Finder } from '@/components/portal/Finder';
+import { LiveLot } from '@/components/portal/LiveAuction';
+import { Plate, PlateRun } from '@/components/portal/Plates';
+import { Stamp } from '@/components/portal/Stamp';
 import { EVERY_ICON } from '@/components/portal/icons';
 import { PortalFooter, PortalHeader } from '@/components/portal/PortalChrome';
+import { PortalLoader } from '@/components/portal/Loader';
 import { PortalSearch } from '@/components/portal/PortalSearch';
 import { portalTexts } from '@/components/portal/texts';
 import { absoluteUrl, BASE_PATH } from '@/lib/env';
-import { LISTINGS } from '@/lib/homes/listings';
+import { LISTINGS, listingById } from '@/lib/homes/listings';
 import { whatsappUrl } from '@/lib/whatsapp';
 import '@/components/portal/portal.css';
 
@@ -49,15 +53,17 @@ export default async function PortalPage({ params }: { params: Promise<{ locale:
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const l = locale as Locale;
-  const { t, header, footer, search, finder } = await portalTexts(locale);
+  const { t, header, footer, search, finder, liveLot } = await portalTexts(locale);
   const em = (chunks: React.ReactNode) => <em>{chunks}</em>;
   const href = (id: string) => `${BASE_PATH}/${l}/propiedades/${id}/`;
   const cards = LISTINGS.map((x) => cardData(t, x, l, href(x.id)));
   const barrios = LISTINGS.map((x) => ({ x: BARRIO_LABEL[x.id][0], y: BARRIO_LABEL[x.id][1], name: t(`listings.${x.id}.barrio`) }));
   const auctions = cards.filter((c) => c.op === 'subasta');
+  const liveText = liveLot();
 
   return (
     <div className="pp">
+      <PortalLoader brand={header.brand} sub={header.brandSub} />
       <a href="#contenido" className="sr-only-focusable pp-skip">
         {t('skip')}
       </a>
@@ -125,16 +131,12 @@ export default async function PortalPage({ params }: { params: Promise<{ locale:
                 <li key={c.id} data-pp-item="rise">
                   <a href={`${c.href}#subasta`} className="pp-lot">
                     <Still set={c.photo} alt="" sizes="(min-width: 1000px) 340px, 100vw" />
-                    <span className="pp-lot-live">
-                      <span aria-hidden className="pp-dot pp-dot-live" />
-                      {t('band.live')}
-                    </span>
                     <span className="pp-demo pp-lot-demo">{t('demoBadge')}</span>
                     <span className="pp-lot-body">
                       <span className="pp-lot-title">{c.title}</span>
                       <span className="pp-lot-place">{c.place}</span>
+                      <LiveLot id={c.id} auction={listingById(c.id).auction!} locale={l} text={liveText} pill />
                       <span className="pp-lot-foot">
-                        <span className="pp-price">{c.price}</span>
                         <span className="pp-lot-go">
                           {t('band.room')}
                           <I.arrowRight aria-hidden size={16} />
@@ -159,27 +161,23 @@ export default async function PortalPage({ params }: { params: Promise<{ locale:
             <h2 id="pp-every-title" className="pp-h2 pp-h2-xl" data-pp-item="rise">
               {t.rich('every.title', { em })}
             </h2>
-            <ul className="pp-every-list">
-              {(Object.keys(EVERY_ICON) as (keyof typeof EVERY_ICON)[]).map((k) => {
-                const Icon = EVERY_ICON[k];
-                return (
-                  <li key={k} data-pp-item="rise">
-                    <span className="pp-icon">
-                      <Icon aria-hidden size={20} />
-                    </span>
-                    <div>
-                      <h3>{t(`every.items.${k}.name`)}</h3>
-                      <p>{t(`every.items.${k}.text`)}</p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+            <PlateRun className="pp-every-list">
+              {(Object.keys(EVERY_ICON) as (keyof typeof EVERY_ICON)[]).map((k) => (
+                <li key={k} data-pp-item="rise">
+                  <Plate kind={k} size={44} />
+                  <div>
+                    <h3>{t(`every.items.${k}.name`)}</h3>
+                    <p>{t(`every.items.${k}.text`)}</p>
+                  </div>
+                </li>
+              ))}
+            </PlateRun>
           </div>
         </Enter>
 
         <Enter as="section" id="inmobiliarias" className="pp-agencies container-x" aria-labelledby="pp-agencies-title">
           <div className="pp-agencies-card" data-pp-item="rise">
+            <Stamp text={t('agencies.stamp')} />
             <div>
               <h2 id="pp-agencies-title" className="pp-h2 pp-h2-xl">
                 {t.rich('agencies.title', { em })}

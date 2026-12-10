@@ -43,6 +43,27 @@ clara**, aparte del sitio oscuro de Eclipse (la home, la demo de Lumen y `/tour-
   «Ver solo mi lista», «Borrar mi lista» y «Deshacer».
 - **Lista ↔ Mapa** en celular cambia con View Transitions donde el navegador las tiene (si no, al instante).
 
+## Cargas, entradas y datos en vivo (tramo C de la fase P)
+
+- **Carga de primera visita** (`Loader.tsx`): el logo se arma (techo desde la cumbrera, el sol y la luna que lo cubre) y se
+  levanta un telón; la portada se abre debajo. Espera las fuentes y la foto principal, nunca más de 1,2 s ni menos que el
+  dibujo del logo. Una vez por pestaña (`sessionStorage`, `pp:visto`); sin JavaScript o con movimiento reducido no aparece.
+- **Entradas por sección:** los resultados llegan desde el lado del mapa (`data-pp-item="deal"`, en escritorio), el buscador
+  «se conecta» la primera vez que se ve (estado, avatar y el saludo pensado y escrito), el sello de «Para inmobiliarias» se
+  estampa (`Stamp.tsx`) y «Todos los avisos incluyen» son cuatro mini láminas con su bucle (`Plates.tsx`: 360°, maqueta,
+  plano, recorrido), que corren solo mientras se ven.
+- **Visor 3D:** el motor se arma por etapas de verdad (`createEngineStaged`: geometría, GPU, sombras del sol) y el portal
+  lo dibuja como obra sobre el plano: plano → paredes → muebles → luz, cada etapa cuando termina (mínimo 220 ms en pantalla
+  para que se lea). El visor lleva la piel del portal (`skin="portal"`, que sale de `look="portal"`): íconos propios, modos
+  como un segmentado marfil, bronce en lugar de ámbar. El tour 360 sigue igual.
+- **Subasta compartida** (`lib/homes/auctionClock.ts`): cada lote tiene sesiones una detrás de otra, generadas con una semilla
+  (el aviso y el número de sesión), así que la banda de la portada, la página de subastas y la sala muestran lo mismo en
+  cualquier dispositivo. `LiveLot` (en `LiveAuction.tsx`) dibuja el reloj en anillo (dos medias lunas que giran, solo
+  `rotate`), la oferta actual que entra desde abajo y quién la hizo; avanza una vez por segundo solo mientras se ve. «Entrar
+  a la sala» se suma a la sesión en curso con los mismos postores y topes; si está cerrada, abre una nueva. Sigue siendo una
+  simulación y lo dice.
+- `formatMoney` vive en `lib/homes/money.ts` para que las piezas que solo muestran un precio no carguen las casas enteras.
+
 ## Páginas
 
 - `/<idioma>/propiedades/` — portada con la foto y el buscador encima (Comprar / Alquilar / Subastas, tipo, ambientes, barrio),

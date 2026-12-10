@@ -11,6 +11,7 @@ import { Still } from './Still';
 import { EVERY_ICON } from './icons';
 import { ListingCard } from './ListingCard';
 import { useSectionEntry } from './Enter';
+import { Plate, useRunWhileSeen } from './Plates';
 import { Listbox } from './Listbox';
 import { useMyList } from './myList';
 import { Segmented } from './Segmented';
@@ -130,6 +131,7 @@ export function PortalSearch({
   const [mineUndo, setMineUndo] = useState<string[] | null>(null);
   const mine = useMyList();
   const resultsRef = useRef<HTMLElement>(null);
+  const includesRef = useRunWhileSeen<HTMLDivElement>();
   useSectionEntry(resultsRef);
 
   const toResults = useCallback(() => {
@@ -281,18 +283,15 @@ export function PortalSearch({
           </div>
         </form>
 
-        <div className="pp-includes">
+        <div className="pp-includes" ref={includesRef}>
           <p>{text.hero.includes}</p>
           <ul>
-            {(Object.keys(EVERY_ICON) as (keyof typeof EVERY_ICON)[]).map((k) => {
-              const Icon = EVERY_ICON[k];
-              return (
-                <li key={k}>
-                  <Icon aria-hidden size={16} />
-                  {text.hero.badges[k]}
-                </li>
-              );
-            })}
+            {(Object.keys(EVERY_ICON) as (keyof typeof EVERY_ICON)[]).map((k) => (
+              <li key={k}>
+                <Plate kind={k} />
+                {text.hero.badges[k]}
+              </li>
+            ))}
           </ul>
         </div>
       </section>
@@ -407,7 +406,7 @@ export function PortalSearch({
             {shown.length ? (
               <ul className="pp-grid">
                 {shown.map((c) => (
-                  <li key={c.id} data-pp-item="rise">
+                  <li key={c.id} data-pp-item="deal">
                     <ListingCard card={c} text={cardText} active={hover === c.id} onFocusCard={setHover} />
                   </li>
                 ))}

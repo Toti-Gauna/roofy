@@ -5,7 +5,8 @@ import { Box, Footprints, Info, Map as MapIcon, Maximize2, Minimize2, Orbit, Pau
 import { HOMES } from '@/lib/homes';
 import { clipWalk, coreBounds, EYE_H, linksFrom, roomAt, route, viewpoint, WALK_EYE_H, type Home } from '@/lib/homes/model';
 import { useMediaQuery } from '@/lib/useMediaQuery';
-import type { Camera, Engine, Look } from './engine';
+import type { BuildStage, Camera, Engine, Look } from './engine';
+import { I } from '@/components/portal/glyphs';
 import { PlanView, type PlanLabel } from './PlanView';
 import './viewer.css';
 
@@ -15,6 +16,8 @@ export interface HomeViewerText {
   label: string;
   enter: string;
   loading: string;
+  /** The staged loader's steps (the portal's skin). */
+  build?: { label: string; plan: string; walls: string; furniture: string; light: string };
   unsupported: string;
   lost: string;
   hint: string;
@@ -141,6 +144,18 @@ function fitOrbit(home: Home, w: number, h: number) {
 /** The event that picks the viewer's mode from outside it (detail: the mode). */
 export const VIEWER_MODE_EVENT = 'homeviewer:mode';
 
+/** The viewer's icons: Eclipse's (lucide) on the site and the 360 tour, the portal's own glyphs on the portal. */
+const ICONS = {
+  eclipse: { tour: View, model: Box, walk: Route, step: Footprints, clear: Trash2, play: Play, pause: Pause, undo: Undo2, restart: RotateCcw, left: RotateCcw, right: RotateCw, zoomIn: ZoomIn, zoomOut: ZoomOut, orbit: Orbit, info: Info, plan: MapIcon, expand: Maximize2, shrink: Minimize2, close: X },
+  portal: { tour: I.tour, model: I.model, walk: I.walk, step: I.walk, clear: I.trash, play: I.play, pause: I.pause, undo: I.undo, restart: I.reset, left: I.turnLeft, right: I.turnRight, zoomIn: I.zoomIn, zoomOut: I.zoomOut, orbit: I.orbit, info: I.info, plan: I.map, expand: I.expand, shrink: I.shrink, close: I.close },
+} as const;
+
+/** The staged build, in order: what the loader draws as each one really ends (`createEngineStaged`). */
+const BUILD = ['plan', 'walls', 'furniture', 'light'] as const;
+const BUILD_AT: Record<BuildStage, number> = { walls: 2, furniture: 3, light: 4 };
+/** On the portal each stage stays on screen at least this long, so the build reads; the 360 tour never waits. */
+const STAGE_MS = 220;
+
 export function HomeViewer({
   homeId,
   text,
@@ -150,8 +165,11 @@ export function HomeViewer({
   locale = 'es',
   primary = true,
   look = 'classic',
+  skin = look === 'portal' ? 'portal' : 'eclipse',
 }: {
   locale?: string;
+  /** The controls' skin: Eclipse's (dark glass, lucide) or the portal's (its glyphs, the staged loader). */
+  skin?: 'eclipse' | 'portal';
   /** The engine's light and colour: `portal` on the property portal, `classic` (the 360 tour). */
   look?: Look;
   /** Whether the viewer's main buttons take the screen's one solid amber (not next to a live auction's «Ofertar»). */
@@ -165,6 +183,9 @@ export function HomeViewer({
   const home = HOMES[homeId];
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
   const [phase, setPhase] = useState<Phase>('cover');
+  /** How far the staged build got: 0 fetching the renderer, 1 plan, 2 walls, 3 furniture, 4 light. */
+  const [build, setBuild] = useState(0);
+  const Ic = ICONS[skin];
   const [lost, setLost] = useState(false);
   const [mode, setMode] = useState<ViewerMode>(initialMode ?? modes[0]);
   const [room, setRoom] = useState(home.start);
@@ -226,21 +247,34 @@ export function HomeViewer({
   // ---- Loading the renderer. ----
   const load = useCallback(async () => {
     setPhase('loading');
+    setBuild(0);
     setLost(false);
+    // Between stages: let the page paint the stage that just ended and, on the portal, keep it a moment.
+    const dwell = skin === 'portal' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? STAGE_MS : 0;
+    let since = performance.now();
+    const between = async () => {
+      await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+      const wait = dwell - (performance.now() - since);
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+      since = performance.now();
+    };
     try {
-      const { createEngine } = await import('./engine');
+      const { createEngineStaged } = await import('./engine');
+      setBuild(1);
+      await between();
       const canvas = canvasRef.current;
-      const engine = canvas ? createEngine(canvas, home, look) : null;
+      const engine = canvas ? await createEngineStaged(canvas, home, look, (s) => setBuild(BUILD_AT[s]), between) : null;
       if (!engine) {
         setPhase('unsupported');
         return;
       }
+      if (dwell) await between();
       engineRef.current = engine;
       setPhase('ready');
     } catch {
       setPhase('unsupported');
     }
-  }, [home, look]);
+  }, [home, look, skin]);
 
   useEffect(() => {
     if (phase === 'ready' && !(mode === 'walk' && strollState === 'draw')) stageRef.current?.focus({ preventScroll: true });
@@ -793,11 +827,11 @@ export function HomeViewer({
   const hint = mode === 'model' ? (text.model?.hint ?? text.hint) : mode === 'walk' ? (text.walk?.hint ?? text.hint) : text.hint;
 
   return (
-    <div ref={wrapRef} className="t360 hv" data-phase={phase} data-mode={mode} data-expanded={expanded ? 'true' : undefined}>
+    <div ref={wrapRef} className="t360 hv" data-skin={skin} data-phase={phase} data-mode={mode} data-expanded={expanded ? 'true' : undefined}>
       {modes.length > 1 && text.modes ? (
         <div role="group" aria-label={text.modes.label} className="hv-modes">
           {modes.map((m) => {
-            const Icon = m === 'tour' ? View : m === 'model' ? Box : Route;
+            const Icon = Ic[m];
             return (
               <button key={m} type="button" className="hv-mode" aria-pressed={mode === m} onClick={() => switchMode(m)}>
                 <Icon aria-hidden size={16} />
@@ -853,14 +887,14 @@ export function HomeViewer({
               </p>
               <div className="hv-draw-actions">
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => (setPath(home.walk), setCut(false))}>
-                  <Footprints aria-hidden size={16} />
+                  <Ic.step aria-hidden size={16} />
                   {text.walk?.suggested}
                 </button>
                 <button type="button" className="t360-icon" aria-label={text.walk?.clear} disabled={!path.length} onClick={() => (setPath([]), setCut(false))}>
-                  <Trash2 aria-hidden size={18} />
+                  <Ic.clear aria-hidden size={18} />
                 </button>
                 <button type="button" className={`btn ${primary ? 'btn-primary' : 'btn-ghost'} btn-sm`} disabled={path.length < 2 || phase === 'loading'} aria-busy={phase === 'loading'} onClick={play}>
-                  <Play aria-hidden size={16} />
+                  <Ic.play aria-hidden size={16} />
                   {phase === 'loading' ? text.loading : text.walk?.play}
                 </button>
               </div>
@@ -914,7 +948,7 @@ export function HomeViewer({
                   onClick={() => setOpenInfo((o) => (o === p.id ? null : p.id))}
                   onFocus={() => face(p.x, p.y, p.z)}
                 >
-                  <Info aria-hidden size={16} strokeWidth={2} />
+                  <Ic.info aria-hidden size={16} strokeWidth={2} />
                 </button>
               ))}
               {mode === 'model'
@@ -988,7 +1022,7 @@ export function HomeViewer({
                     infoButtons.current.get(id)?.focus();
                   }}
                 >
-                  <X aria-hidden size={18} />
+                  <Ic.close aria-hidden size={18} />
                 </button>
               </div>
             ) : null}
@@ -1010,53 +1044,53 @@ export function HomeViewer({
                 <div className="hv-walk-actions">
                   {reduced ? (
                     <button type="button" className="btn btn-ghost btn-sm" disabled={strollState === 'done'} onClick={stepOn}>
-                      <Footprints aria-hidden size={16} />
+                      <Ic.step aria-hidden size={16} />
                       {text.walk?.step}
                     </button>
                   ) : (
                     <button type="button" className="btn btn-ghost btn-sm" onClick={togglePause}>
-                      {strollState === 'walking' ? <Pause aria-hidden size={16} /> : <Play aria-hidden size={16} />}
+                      {strollState === 'walking' ? <Ic.pause aria-hidden size={16} /> : <Ic.play aria-hidden size={16} />}
                       {strollState === 'walking' ? text.walk?.pause : strollState === 'done' ? text.walk?.restart : text.walk?.resume}
                     </button>
                   )}
                   <button type="button" className="btn btn-ghost btn-sm" onClick={editPath}>
-                    <Undo2 aria-hidden size={16} />
+                    <Ic.undo aria-hidden size={16} />
                     {text.walk?.edit}
                   </button>
                 </div>
               ) : (
                 <div className="hv-walk-actions">
                   <button type="button" className="btn btn-ghost btn-sm" onClick={resetModel}>
-                    <RotateCcw aria-hidden size={16} />
+                    <Ic.restart aria-hidden size={16} />
                     {text.model?.reset}
                   </button>
                 </div>
               )}
               <div className="t360-tools">
                 <button type="button" className="t360-icon" aria-label={text.left} onClick={() => nudge(-45)}>
-                  <RotateCcw aria-hidden size={18} />
+                  <Ic.left aria-hidden size={18} />
                 </button>
                 <button type="button" className="t360-icon" aria-label={text.right} onClick={() => nudge(45)}>
-                  <RotateCw aria-hidden size={18} />
+                  <Ic.right aria-hidden size={18} />
                 </button>
                 <button type="button" className="t360-icon t360-hide-sm" aria-label={text.zoomIn} onClick={() => zoom(0.8)}>
-                  <ZoomIn aria-hidden size={18} />
+                  <Ic.zoomIn aria-hidden size={18} />
                 </button>
                 <button type="button" className="t360-icon t360-hide-sm" aria-label={text.zoomOut} onClick={() => zoom(1.25)}>
-                  <ZoomOut aria-hidden size={18} />
+                  <Ic.zoomOut aria-hidden size={18} />
                 </button>
                 {!reduced && mode !== 'walk' ? (
                   <button type="button" className="t360-icon" aria-label={text.auto} aria-pressed={auto} onClick={() => setAuto((a) => !a)}>
-                    <Orbit aria-hidden size={18} />
+                    <Ic.orbit aria-hidden size={18} />
                   </button>
                 ) : null}
                 {mode !== 'model' ? (
                   <button type="button" className="t360-icon t360-plan-toggle" aria-label={text.plan} aria-pressed={planOpen} onClick={() => setPlanOpen((o) => !o)}>
-                    <MapIcon aria-hidden size={18} />
+                    <Ic.plan aria-hidden size={18} />
                   </button>
                 ) : null}
                 <button type="button" className="t360-icon" aria-label={expanded ? text.exitFullscreen : text.fullscreen} onClick={toggleExpanded}>
-                  {expanded ? <Minimize2 aria-hidden size={18} /> : <Maximize2 aria-hidden size={18} />}
+                  {expanded ? <Ic.shrink aria-hidden size={18} /> : <Ic.expand aria-hidden size={18} />}
                 </button>
               </div>
             </div>
@@ -1073,6 +1107,26 @@ export function HomeViewer({
                   <p className="t360-cover-note">{text.unsupported}</p>
                   <PlanView home={home} variant="mini" here={home.start} className="t360-cover-plan" />
                 </>
+              ) : phase === 'loading' && skin === 'portal' && text.build ? (
+                <div className="hv-build" role="status" tabIndex={-1} ref={(el) => el?.focus({ preventScroll: true })}>
+                  <div className="hv-build-plan" data-build={build}>
+                    <PlanView home={home} variant="card" />
+                  </div>
+                  <ol className="hv-build-steps" aria-hidden>
+                    {BUILD.map((b, i) => (
+                      <li key={b} data-state={build > i ? 'done' : build === i ? 'now' : undefined}>
+                        {build > i ? <I.check size={14} /> : <span className="hv-build-dot" />}
+                        {text.build![b]}
+                      </li>
+                    ))}
+                  </ol>
+                  <span className="hv-build-bar" aria-hidden>
+                    <span style={{ scale: `${build / BUILD.length} 1` }} />
+                  </span>
+                  <span className="sr-only">
+                    {text.build.label}: {text.build[BUILD[Math.min(build, BUILD.length - 1)]]}
+                  </span>
+                </div>
               ) : (
                 <>
                   <button type="button" className={`btn ${primary ? 'btn-primary' : 'btn-ghost'}`} onClick={load} disabled={phase === 'loading'} aria-busy={phase === 'loading'}>

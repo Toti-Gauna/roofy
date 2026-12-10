@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { I } from './glyphs';
-import { formatMoney, type Auction } from '@/lib/homes/listings';
+import type { Auction } from '@/lib/homes/listings';
+import { formatMoney } from '@/lib/homes/money';
+import { PADDLES, sessionAt } from '@/lib/homes/auctionClock';
+import { ClockRing, LiveLot, mmss } from './LiveAuction';
 
 export interface AuctionText {
   title: string;
@@ -46,6 +49,11 @@ export interface AuctionText {
   ago: string;
   justNow: string;
   demoBadge: string;
+  /** The live lot before entering (LiveLot): «Sala abierta · simulación», «Sala cerrada · …», «Abre en», the clock's name. */
+  live: string;
+  closed: string;
+  opensIn: string;
+  clock: string;
   rules: { label: string; increment: string; extend: string; reserve: string };
 }
 
@@ -57,15 +65,11 @@ interface Bid {
 
 type Phase = 'idle' | 'live' | 'ended';
 
-/** The fictitious bidders' numbers (paddles), always the same. */
-const PADDLES = [214, 37, 158, 92, 305, 61, 127, 248, 173, 19];
+/** Joining the running session only makes sense with this much time left; otherwise the room opens a fresh one. */
+const JOIN_MIN_MS = 10_000;
 
 const fill = (s: string, values: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m));
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
-const mmss = (ms: number) => {
-  const s = Math.max(0, Math.ceil(ms / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
 
 /**
  * A live auction room, simulated in the browser (`/<locale>/propiedades/<id>/` of an auction listing). Nothing starts by
@@ -74,7 +78,7 @@ const mmss = (ms: number) => {
  * when the visitor leads. A bid in the last `extendWithin` seconds puts the clock back to it (no sniping). Under the
  * reserve price the auction ends without a sale. The visitor's bids go nowhere: the room says so, and it is labelled «Demo».
  */
-export function AuctionRoom({ auction, locale, text }: { auction: Auction; locale: string; text: AuctionText }) {
+export function AuctionRoom({ id, auction, locale, text }: { id: string; auction: Auction; locale: string; text: AuctionText }) {
   const [phase, setPhase] = useState<Phase>('idle');
   const [bids, setBids] = useState<Bid[]>([]);
   const [endAt, setEndAt] = useState(0);
@@ -144,12 +148,19 @@ export function AuctionRoom({ auction, locale, text }: { auction: Auction; local
 
   const enter = () => {
     const t = Date.now();
-    ceilings.current = Array.from({ length: auction.bidders }, () => Math.round((auction.base * rand(auction.ceiling[0], auction.ceiling[1])) / auction.increment) * auction.increment);
-    const opening: Bid[] = [
-      { who: 0, amount: auction.base, at: t - 41000 },
-      { who: 1, amount: auction.base + auction.increment, at: t - 14000 },
-    ];
-    live.current = { bids: opening, endAt: t + auction.seconds * 1000, phase: 'live' };
+    // The session the band and the auctions page are showing, if there is time left to bid in it.
+    const running = sessionAt(id, auction, t);
+    const join = running.phase === 'live' && running.endAt - t > JOIN_MIN_MS && running.bids.length > 0;
+    ceilings.current = join
+      ? running.ceilings
+      : Array.from({ length: auction.bidders }, () => Math.round((auction.base * rand(auction.ceiling[0], auction.ceiling[1])) / auction.increment) * auction.increment);
+    const opening: Bid[] = join
+      ? running.bids
+      : [
+          { who: 0, amount: auction.base, at: t - 41000 },
+          { who: 1, amount: auction.base + auction.increment, at: t - 14000 },
+        ];
+    live.current = { bids: opening, endAt: join ? running.endAt : t + auction.seconds * 1000, phase: 'live' };
     setBids(opening);
     setEndAt(live.current.endAt);
     setNow(t);
@@ -212,12 +223,9 @@ export function AuctionRoom({ auction, locale, text }: { auction: Auction; local
           <span className="pp-demo">{text.demoBadge}</span>
         </div>
         <p className="auc-lead">{text.lead}</p>
-        <dl className="auc-figures">
-          <div>
-            <dt>{text.base}</dt>
-            <dd className="readout">{money(auction.base)}</dd>
-          </div>
-        </dl>
+        <div className="auc-live">
+          <LiveLot id={id} auction={auction} locale={locale} text={text} />
+        </div>
         {rules}
         <button type="button" className="pp-btn pp-btn-solid auc-enter" onClick={enter}>
           {text.enter}
@@ -268,7 +276,9 @@ export function AuctionRoom({ auction, locale, text }: { auction: Auction; local
                 <I.clock aria-hidden size={14} /> {text.timeLeft}
               </dt>
               <dd className="readout auc-clock" data-urgent={left < auction.extendWithin * 1000 ? 'true' : undefined}>
-                <time>{mmss(left)}</time>
+                <ClockRing fraction={left / (auction.seconds * 1000)} urgent={left < auction.extendWithin * 1000} label={text.timeLeft}>
+                  <time>{mmss(left)}</time>
+                </ClockRing>
               </dd>
             </div>
           </dl>

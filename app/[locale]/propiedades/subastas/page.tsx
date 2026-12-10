@@ -8,8 +8,11 @@ import { PortalLink } from '@/components/SiteNav';
 import { factList, still } from '@/components/portal/data';
 import { Still } from '@/components/portal/Still';
 import { Enter } from '@/components/portal/Enter';
+import { Stamp } from '@/components/portal/Stamp';
+import { LiveLot } from '@/components/portal/LiveAuction';
 import { FACT_ICON } from '@/components/portal/icons';
 import { PortalFooter, PortalHeader } from '@/components/portal/PortalChrome';
+import { PortalLoader } from '@/components/portal/Loader';
 import { portalTexts } from '@/components/portal/texts';
 import { absoluteUrl } from '@/lib/env';
 import { LISTINGS, formatMoney } from '@/lib/homes/listings';
@@ -43,12 +46,14 @@ export default async function AuctionsPage({ params }: { params: Promise<{ local
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const l = locale as Locale;
-  const { t, header, footer } = await portalTexts(locale);
+  const { t, header, footer, liveLot } = await portalTexts(locale);
+  const liveText = liveLot();
   const em = (chunks: React.ReactNode) => <em>{chunks}</em>;
   const auctions = LISTINGS.filter((x) => x.auction);
 
   return (
     <div className="pp">
+      <PortalLoader brand={header.brand} sub={header.brandSub} />
       <a href="#contenido" className="sr-only-focusable pp-skip">
         {t('skip')}
       </a>
@@ -105,6 +110,7 @@ export default async function AuctionsPage({ params }: { params: Promise<{ local
                       <I.pin aria-hidden size={16} />
                       {name} · {t('place', { barrio: t(`listings.${x.id}.barrio`), city: t('city') })}
                     </p>
+                    <LiveLot id={x.id} auction={a} locale={l} text={liveText} />
                     <dl className="pp-lot-figures">
                       <div>
                         <dt>{t('auction.base')}</dt>
@@ -139,6 +145,7 @@ export default async function AuctionsPage({ params }: { params: Promise<{ local
 
         <Enter as="section" id="inmobiliarias" className="pp-agencies container-x" aria-labelledby="pp-agencies-title">
           <div className="pp-agencies-card" data-pp-item="rise">
+            <Stamp text={t('agencies.stamp')} />
             <div>
               <h2 id="pp-agencies-title" className="pp-h2 pp-h2-xl">
                 {t.rich('agencies.title', { em })}

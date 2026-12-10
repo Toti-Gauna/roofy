@@ -157,8 +157,4 @@ export const listingById = (id: string): Listing => {
   return l;
 };
 
-/** Formats a price for `locale` (es-AR groups with dots: «USD 285.000», «$ 950.000»). */
-export function formatMoney(m: Money, locale: string): string {
-  const n = new Intl.NumberFormat(locale === 'en' ? 'en-US' : locale === 'pt' ? 'pt-BR' : 'es-AR', { maximumFractionDigits: 0 }).format(m.amount);
-  return m.currency === 'USD' ? `USD ${n}` : `$ ${n}`;
-}
+export { formatMoney } from './money';

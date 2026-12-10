@@ -48,6 +48,7 @@ export function viewerText(t: T, home: Home, homeName: string, locale: string): 
     label: v('label', { home: homeName }),
     enter: v('enter'),
     loading: v('loading'),
+    build: { label: v('build.label'), plan: v('build.plan'), walls: v('build.walls'), furniture: v('build.furniture'), light: v('build.light') },
     unsupported: v('unsupported'),
     lost: v('lost'),
     hint: v('hint'),

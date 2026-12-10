@@ -101,6 +101,18 @@ Con movimiento reducido: el cuadro final de cada momento, sin transiciones.
 - Una elección entre pocas opciones es un `Segmented`; una lista, un `Listbox`. Ningún `<select>` nativo en el portal.
 - Lo que se guarda o se borra se puede deshacer, y lo que se guarda queda en el dispositivo.
 
+## 7 ter. Cargas y datos en movimiento (tramo C)
+
+| Pieza | Qué se ve | Regla |
+|---|---|---|
+| Primera visita | El logo se arma (240 ms el cuadro, el techo desde la cumbrera, el sol, la luna que lo cubre) y el telón sube con `--pp-ease-model`; la portada se abre debajo. | Tope 1,2 s; una vez por pestaña; nunca con movimiento reducido. |
+| Resultados | Las tarjetas llegan desde el mapa (40 px y 0,94 de escala) después de que caen los pines. | Solo en escritorio, donde el mapa está al lado. |
+| Buscador | «Conectando…» (punto bronce que late), el avatar llega y el saludo se piensa y se escribe. | Solo si entra desde abajo. |
+| Inmobiliarias | Un sello que se estampa: entra grande y girado, baja con una curva que acelera. | Una vez. |
+| Incluye | Cuatro mini láminas con un bucle corto cada una. | Solo mientras se ven. |
+| Visor 3D | Plano → paredes → muebles → luz, cada etapa cuando el motor la termina. | Real, con 220 ms mínimos por etapa. |
+| Subastas | Reloj en anillo, la oferta que entra desde abajo, los pasos que llegan en secuencia con su línea. | El anillo gira con `rotate`; terracota en los últimos 30 s. |
+
 ## 8. Medición
 
 `node scripts/portal-perf.mjs` (con el sitio construido y servido en `:4173`) mide cada página en escritorio y en un Pixel 7
@@ -116,3 +128,10 @@ Con `srcset`, la portada en un celular baja 18 KB en vez de los 83 KB de antes. 
 en el Pixel 7 entre corridas) y mismas imágenes en la portada (los cuadros del carrusel cargan a pedido); el aviso baja de 671 a
 538 KB de JS al cambiar `CountUp` (GSAP) por `Tally`. Ningún tramo siguiente debería empeorar el
 LCP del Pixel 7 en más de 10 % ni mover el CLS de 0 sin anotarlo acá.
+
+Tramo C (10/12/2026), medido junto al tramo B en la misma máquina: sin compresión, Subastas en el Pixel 7 pasa de 1,5 a
+1,8 s porque su CSS crece 11 KB (todo el portal comparte `portal.css`) y la primera pintura espera al CSS; portada y aviso
+quedan igual (2,1–2,2 s y 2,0–2,5 s). **Con gzip, como sirven Pages y Hostinger**, los dos tramos dan lo mismo: portada
+1,3 s, aviso 1,3–1,4 s, subastas 0,88 s (tramo B: 0,90–0,92 s), CLS 0. El JS de subastas queda en 468 KB (los datos de las
+casas no entran: `formatMoney` está aparte). Desde ahora la regla del 10 % se mide con compresión, que es lo que ve un
+visitante; el número sin comprimir se anota igual.

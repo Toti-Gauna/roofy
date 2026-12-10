@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import type { LiveLotText } from './LiveAuction';
 import { MUSTS, type Must, type Words } from '@/lib/homes/concierge';
 import type { Operation, PropertyType } from '@/lib/homes/listings';
 import type { AuctionText } from './AuctionRoom';
@@ -115,6 +116,7 @@ export async function portalTexts(locale: string) {
     return {
       name: t('finder.name'),
       status: t('finder.status'),
+      connecting: t('finder.connecting'),
       seal: tk('seal.scripted'),
       thinking: tk('pace.thinking'),
       thinkingShort: tk('pace.thinkingShort'),
@@ -155,7 +157,7 @@ export async function portalTexts(locale: string) {
   const auction = (): AuctionText =>
     ({
       ...Object.fromEntries(
-        ['title', 'lead', 'simNote', 'enter', 'base', 'current', 'minNext', 'timeLeft', 'leading', 'you', 'reserveMet', 'reserveNot', 'history', 'noBids', 'wonTitle', 'lostTitle', 'noSaleTitle', 'noSale', 'again', 'justNow'].map((k) => [
+        ['title', 'lead', 'simNote', 'enter', 'base', 'current', 'minNext', 'timeLeft', 'leading', 'you', 'reserveMet', 'reserveNot', 'history', 'noBids', 'wonTitle', 'lostTitle', 'noSaleTitle', 'noSale', 'again', 'justNow', 'closed', 'opensIn', 'clock'].map((k) => [
           k,
           t(`auction.${k}`),
         ]),
@@ -171,6 +173,7 @@ export async function portalTexts(locale: string) {
       lost: t('auction.lost', { name: '{name}', amount: '{amount}' }),
       ago: t('auction.ago', { s: '{s}' }),
       demoBadge: t('demoBadge'),
+      live: t('band.live'),
       rules: {
         label: t('auction.rules.label'),
         increment: t('auction.rules.increment', { amount: '{amount}' }),
@@ -179,5 +182,19 @@ export async function portalTexts(locale: string) {
       },
     }) as AuctionText;
 
-  return { t, header, footer, search, finder, auction };
+  const liveLot = (): LiveLotText => ({
+    live: t('band.live'),
+    closed: t('auction.closed'),
+    current: t('auction.current'),
+    base: t('auction.base'),
+    opensIn: t('auction.opensIn'),
+    clock: t('auction.clock'),
+    bidder: t('auction.bidder', { n: '{n}' }),
+    ago: t('auction.ago', { s: '{s}' }),
+    justNow: t('auction.justNow'),
+    lost: t('auction.lost', { name: '{name}', amount: '{amount}' }),
+    noSale: t('auction.noSale'),
+  });
+
+  return { t, header, footer, search, finder, auction, liveLot };
 }

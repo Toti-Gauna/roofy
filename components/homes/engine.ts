@@ -469,13 +469,21 @@ function vao(gl: WebGL2RenderingContext, data: Float32Array): { vao: WebGLVertex
 }
 
 /** `null` when the browser has no WebGL2 (the page then shows the plan and the room list only). */
-export function createEngine(canvas: HTMLCanvasElement, home: Home, look: Look = 'classic'): Engine | null {
+/** What the staged build has finished: the geometry, then everything on the GPU, then the sun's light (shadows). */
+export type BuildStage = 'walls' | 'furniture' | 'light';
+
+/**
+ * The renderer, built as a sequence: the scene's geometry, then the programs and buffers on the GPU, then the sun's
+ * shadow maps. `createEngine` runs it at once; `createEngineStaged` hands the page each stage as it really ends.
+ */
+function* engineSteps(canvas: HTMLCanvasElement, home: Home, look: Look): Generator<BuildStage, Engine | null, void> {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return null;
 
   const L = LOOKS[look];
   const SUN = L.sun;
   const scene = buildScene(home);
+  yield 'walls';
   const H = home.wallH;
   const main = compile(gl, MAIN_VS, MAIN_FS);
   const sky = compile(gl, SKY_VS, SKY_FS);
@@ -487,6 +495,7 @@ export function createEngine(canvas: HTMLCanvasElement, home: Home, look: Look =
   const glass = vao(gl, scene.glass);
   const blobs = vao(gl, scene.blobs);
   const skyVao = gl.createVertexArray()!;
+  yield 'furniture';
 
   // ---- The sun's shadow maps, rendered once: nothing in a home moves. ----
   const sb = scene.shadowBox;
@@ -666,4 +675,34 @@ export function createEngine(canvas: HTMLCanvasElement, home: Home, look: Look =
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     },
   };
+}
+
+/** The renderer, built at once (the stills script, the tests). `null` without WebGL2. */
+export function createEngine(canvas: HTMLCanvasElement, home: Home, look: Look = 'classic'): Engine | null {
+  const steps = engineSteps(canvas, home, look);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
+}
+
+/**
+ * The renderer, built stage by stage: after each one `onStage` hears it and `between` lets the page paint (and, if it
+ * wants, hold the stage on screen a moment) before the next one starts. `light` is the last: the engine is ready.
+ */
+export async function createEngineStaged(
+  canvas: HTMLCanvasElement,
+  home: Home,
+  look: Look,
+  onStage: (stage: BuildStage) => void,
+  between: () => Promise<void>,
+): Promise<Engine | null> {
+  const steps = engineSteps(canvas, home, look);
+  let step = steps.next();
+  while (!step.done) {
+    onStage(step.value);
+    await between();
+    step = steps.next();
+  }
+  if (step.value) onStage('light');
+  return step.value;
 }

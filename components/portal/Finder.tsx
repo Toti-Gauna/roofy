@@ -1,6 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { observeEnter } from '@/components/motion/observeEnter';
+import { prefersReducedMotion } from '@/components/motion/useReducedMotion';
 import { I } from './glyphs';
 import { PACE, thinkMs, typeCps } from '@/components/demos/kit/pace';
 import { MUSTS, fits, isEmpty, readWish, type Fit, type Must, type Wish, type Words } from '@/lib/homes/concierge';
@@ -13,6 +15,8 @@ import { WISH_EVENT, type WishEvent } from './PortalSearch';
 export interface FinderText {
   name: string;
   status: string;
+  /** While it «connects», the first time it comes into view. */
+  connecting: string;
   seal: string;
   thinking: string;
   thinkingShort: string;
@@ -87,6 +91,9 @@ export function Finder({ listings, cards, text, examples }: { listings: Listing[
   const seq = useRef(0);
   const bodyRef = useRef<HTMLDivElement>(null);
   const reduced = useRef(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  /** 'on' from the HTML; below the fold it waits, «connects» when it comes into view and then says hello. */
+  const [link, setLink] = useState<'on' | 'wait' | 'linking'>('on');
 
   const byId = useMemo(() => Object.fromEntries(cards.map((c) => [c.id, c])), [cards]);
   const busyUntil = msgs.reduce((t, m) => (m.skipped ? t : Math.max(t, m.start + m.think + m.write)), 0);
@@ -136,6 +143,29 @@ export function Finder({ listings, cards, text, examples }: { listings: Listing[
     },
     [],
   );
+
+  // The first time it comes into view: the status «connects», the avatar arrives and the hello is thought and written.
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root || prefersReducedMotion()) return;
+    if (root.getBoundingClientRect().top < window.innerHeight * 0.85) return;
+    let timer = 0;
+    setLink('wait');
+    setMsgs([]);
+    const stop = observeEnter(root, 'top 75%', () => {
+      setLink('linking');
+      timer = window.setTimeout(() => {
+        setLink('on');
+        say(null, [{ text: text.hello }]);
+      }, 700);
+    });
+    return () => {
+      stop();
+      window.clearTimeout(timer);
+    };
+    // Once, on mount: the hello's text does not change while the page is open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const answer = (w: Wish, lead?: string) => {
     const all = fits(listings, w);
@@ -211,7 +241,7 @@ export function Finder({ listings, cards, text, examples }: { listings: Listing[
 
   type Chip = { key: string; label: string; value: string | number | null };
   const any: Chip = { key: 'any', label: text.any, value: null };
-  const chips: Chip[] | null = busy
+  const chips: Chip[] | null = busy || link !== 'on'
     ? null
     : step === 'op'
       ? [...(['venta', 'alquiler', 'subasta'] as const).map((op) => ({ key: op, label: text.ops[op], value: op })), any]
@@ -227,7 +257,7 @@ export function Finder({ listings, cards, text, examples }: { listings: Listing[
   };
 
   return (
-    <div className="pp-chat">
+    <div ref={rootRef} className="pp-chat" data-link={link === 'on' ? undefined : link}>
       <div className="pp-chat-head">
         <span className="pp-chat-avatar">
           <Mark />
@@ -236,7 +266,7 @@ export function Finder({ listings, cards, text, examples }: { listings: Listing[
           <p className="pp-chat-name">{text.name}</p>
           <p className="pp-chat-status">
             <span aria-hidden className="pp-dot" />
-            {text.status}
+            {link === 'on' ? text.status : text.connecting}
           </p>
         </div>
         <span className="pp-seal">{text.seal}</span>
