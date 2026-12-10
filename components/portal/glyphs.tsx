@@ -154,6 +154,18 @@ export const I = {
   fence: glyph(p('M6 20.5V7l1.5-2L9 7v13.5M15 20.5V7l1.5-2L18 7v13.5M3.5 10.5h17M3.5 16h17')),
   flame: glyph(p('M12 20.5c-3.3 0-5.5-2.2-5.5-5.2 0-3.3 3-5 3.5-8.8 2.2 1.4 3 3 3 4.6.8-.6 1.4-1.5 1.6-2.6 1.8 1.6 2.9 3.6 2.9 5.9 0 3.6-2.3 6.1-5.5 6.1z')),
   tall: glyph(p('M4 3.5h16M4 20.5h16M12 7v10M9.5 9.5 12 7l2.5 2.5M9.5 14.5 12 17l2.5-2.5')),
+  // The 3D viewer's controls (lote P2.3).
+  info: glyph(p('M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 11v5.5M12 7.8h0')),
+  shrink: glyph(p('M19.5 9.5h-5v-5M4.5 14.5h5v5M14.5 9.5l5-5M9.5 14.5l-5 5')),
+  orbit: glyph(p('M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM20.5 12c0 2.5-3.8 4.5-8.5 4.5S3.5 14.5 3.5 12 7.3 7.5 12 7.5c2.6 0 4.9.6 6.5 1.6M16.6 6.8l2 2.3-2.4 1.6')),
+  play: glyph(p('M8 5.5v13l10-6.5z')),
+  pause: glyph(p('M8.5 5.5v13M15.5 5.5v13')),
+  turnLeft: glyph(p('M5 12a7 7 0 1 0 2-4.9M5 4.5v3.5h3.5')),
+  turnRight: glyph(p('M19 12a7 7 0 1 1-2-4.9M19 4.5v3.5h-3.5')),
+  zoomIn: glyph(p('M10.5 17.5a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5l-5-5M10.5 7.5v6M7.5 10.5h6')),
+  zoomOut: glyph(p('M10.5 17.5a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5l-5-5M7.5 10.5h6')),
+  trash: glyph(p('M4.5 6.5h15M9.5 6.5V4.5h5v2M6.5 6.5l1 13h9l1-13M10.5 10.5v6M13.5 10.5v6')),
+  undo: glyph(p('M9 14.5 4.5 10 9 5.5M4.5 10h10a5 5 0 0 1 0 10H11')),
 } satisfies Record<string, PortalIcon>;
 
 export type IconName = keyof typeof I;

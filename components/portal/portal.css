@@ -2073,6 +2073,8 @@ a.pp-map-pin::before {
 .pp-agencies {
   padding-bottom: 88px;
   scroll-margin-top: 80px;
+  /* The stamp starts big before it is pressed: never a sideways scroll for it. */
+  overflow-x: clip;
 }
 .pp-agencies-card {
   display: grid;
@@ -2777,9 +2779,51 @@ a.pp-map-pin::before {
   background: rgb(255 255 255 / 0.05);
 }
 .pp-step-n {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-size: 0.8125rem;
   font-weight: 700;
   color: #d9bf94;
+}
+/* The steps as a sequence: each card arrives, then its line draws toward the next (on load, CSS only). */
+.pp-step-n::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgb(217 191 148 / 0.45);
+  transform-origin: 0 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pp-steps li {
+    animation: pp-rise var(--pp-t-reveal) var(--pp-ease) both;
+  }
+  .pp-step-n::after {
+    animation: pp-draw-x var(--pp-t-scene) var(--pp-ease) both;
+  }
+  .pp-steps li:nth-child(1) {
+    animation-delay: 240ms;
+  }
+  .pp-steps li:nth-child(2) {
+    animation-delay: 420ms;
+  }
+  .pp-steps li:nth-child(3) {
+    animation-delay: 600ms;
+  }
+  .pp-steps li:nth-child(1) .pp-step-n::after {
+    animation-delay: 480ms;
+  }
+  .pp-steps li:nth-child(2) .pp-step-n::after {
+    animation-delay: 660ms;
+  }
+  .pp-steps li:nth-child(3) .pp-step-n::after {
+    animation-delay: 840ms;
+  }
+}
+@keyframes pp-draw-x {
+  from {
+    scale: 0 1;
+  }
 }
 .pp-steps h2 {
   font-family: var(--font-serif);
@@ -2866,10 +2910,6 @@ a.pp-map-pin::before {
 }
 
 /* ---- The viewer on the dark stage: the portal's colours instead of Eclipse's amber. --------------------------- */
-.pp-stage .hv-mode[aria-pressed='true'] {
-  border-color: #e8d3ae;
-  color: #fff;
-}
 .pp-stage .site-demo {
   padding: 2px 8px;
   border: 1px solid rgb(247 244 238 / 0.45);
@@ -3004,4 +3044,648 @@ a.pp-map-pin::before {
 .pp-car-wait {
   position: absolute;
   inset: 0;
+}
+
+/* ---- First-visit loader (components/portal/Loader.tsx, docs/portal-arte.md §7 ter) -------------------------------- */
+/* Hidden unless its script turned it on: without JavaScript, with reduced motion or on a later page, nothing shows. */
+.pp-loader {
+  display: none;
+}
+.pp-loader[data-on] {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  background: var(--pp-bg);
+  pointer-events: none;
+  clip-path: inset(0 0 0 0);
+  /* A last resort: whatever happens to its script, it is gone by then. */
+  animation: pp-loader-bail 1ms linear 2600ms forwards;
+}
+.pp-loader-in {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  color: var(--pp-forest);
+}
+.pp-loader-mark {
+  width: 72px;
+  height: 72px;
+  overflow: visible;
+}
+.pp-loader-words {
+  display: grid;
+  justify-items: center;
+  line-height: 1;
+}
+.pp-loader-words .pp-logo-brand {
+  font-size: 2rem;
+}
+.pp-loader-words .pp-logo-sub {
+  margin-top: 4px;
+}
+.pp-loader [class^='pp-ld-'] {
+  transform-box: view-box;
+}
+.pp-loader[data-on] .pp-ld-tile {
+  transform-origin: 16px 16px;
+  animation: pp-ld-tile var(--pp-t-ui) var(--pp-ease) both;
+}
+/* The roof grows from its ridge, both slopes at once. */
+.pp-loader[data-on] .pp-ld-roof {
+  transform-origin: 16px 6.8px;
+  animation: pp-ld-roof var(--pp-t-reveal) var(--pp-ease) 120ms both;
+}
+.pp-loader[data-on] .pp-ld-sun {
+  transform-origin: 16px 19px;
+  animation: pp-ld-sun var(--pp-t-reveal) var(--pp-ease) 200ms both;
+}
+/* The moon slides over the sun: the eclipse. */
+.pp-loader[data-on] .pp-ld-moon {
+  animation: pp-ld-moon var(--pp-t-reveal) var(--pp-ease) 380ms both;
+}
+.pp-loader[data-on] .pp-loader-words {
+  animation: pp-rise var(--pp-t-reveal) var(--pp-ease) 300ms both;
+}
+/* The curtain lifts; the mark goes up a little faster than it. */
+.pp-loader[data-on='out'] {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 560ms var(--pp-ease-model);
+}
+.pp-loader[data-on='out'] .pp-loader-in {
+  opacity: 0;
+  translate: 0 -24px;
+  transition:
+    opacity var(--pp-t-ui) var(--pp-ease-soft),
+    translate var(--pp-t-reveal) var(--pp-ease);
+}
+/* The hero waits under the curtain and opens as it lifts. */
+.pp:has(> .pp-loader[data-on='']) :is(.pp-hero-img, .pp-hero-lead, .pp-hero-link, .pp-search, .pp-includes, .pp-steps li),
+.pp:has(> .pp-loader[data-on='']) .pp-step-n::after {
+  animation-play-state: paused;
+}
+@keyframes pp-ld-tile {
+  from {
+    opacity: 0;
+    scale: 0.86;
+  }
+}
+@keyframes pp-ld-roof {
+  from {
+    scale: 0;
+  }
+}
+@keyframes pp-ld-sun {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+@keyframes pp-ld-moon {
+  from {
+    translate: -10px 4px;
+  }
+}
+@keyframes pp-loader-bail {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* ---- Mini plates (components/portal/Plates.tsx): what every listing brings, each with its own short loop ---------- */
+.pp-plate {
+  flex: none;
+  overflow: visible;
+  fill: none;
+  stroke: var(--pp-forest);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pp-plate * {
+  transform-box: view-box;
+}
+.pp-plate-tile {
+  fill: var(--pp-mint);
+  stroke: none;
+}
+.pp-plate-faint {
+  stroke: rgb(31 77 63 / 0.28);
+}
+.pp-plate-faint-strong {
+  stroke: rgb(31 77 63 / 0.5);
+}
+.pp-plate-fill {
+  fill: var(--pp-forest);
+  stroke: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pp-plate-orbit {
+    transform-origin: 16px 16px;
+    animation: pp-plate-orbit 4.8s linear infinite paused;
+  }
+  .pp-plate-roof {
+    animation: pp-plate-roof 3.6s var(--pp-ease-model) infinite paused;
+  }
+  .pp-plate-wall {
+    animation: pp-plate-wall 4.2s var(--pp-ease) calc(var(--w) * 140ms) infinite paused;
+  }
+  .pp-plate-walker {
+    animation: pp-plate-walk 4.2s var(--pp-ease-model) infinite paused;
+  }
+  [data-run] .pp-plate * {
+    animation-play-state: running;
+  }
+}
+@keyframes pp-plate-orbit {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes pp-plate-roof {
+  0%,
+  20%,
+  100% {
+    translate: 0 0;
+  }
+  45%,
+  75% {
+    translate: 0 -4px;
+  }
+}
+@keyframes pp-plate-wall {
+  0% {
+    scale: var(--s0);
+    opacity: 1;
+  }
+  22%,
+  80% {
+    scale: 1;
+    opacity: 1;
+  }
+  94% {
+    scale: 1;
+    opacity: 0;
+  }
+  100% {
+    scale: var(--s0);
+    opacity: 0;
+  }
+}
+@keyframes pp-plate-walk {
+  0%,
+  6% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  26% {
+    translate: 5px 0;
+  }
+  58% {
+    translate: 5px -11px;
+  }
+  78%,
+  88% {
+    translate: 11px -11px;
+    opacity: 1;
+  }
+  96% {
+    translate: 11px -11px;
+    opacity: 0;
+  }
+  100% {
+    translate: 0 0;
+    opacity: 0;
+  }
+}
+/* In the hero's row the plate replaces the icon; the pill grows a little around it. */
+.pp-includes li {
+  padding-left: 5px;
+}
+.pp-includes .pp-plate {
+  width: 28px;
+  height: 28px;
+}
+.pp-every-list .pp-plate {
+  width: 44px;
+  height: 44px;
+}
+
+/* ---- Results come from the map (desktop, where the map sits beside them) ------------------------------------------ */
+[data-pp-enter='wait'] [data-pp-item='deal'] {
+  opacity: 0;
+  translate: 0 16px;
+}
+[data-pp-enter='in'] [data-pp-item='deal'] {
+  --pp-delay: calc(var(--pp-t-ui) + var(--pp-i, 0) * var(--pp-stagger) * 1.5);
+  transition:
+    opacity var(--pp-t-reveal) var(--pp-ease) var(--pp-delay),
+    translate var(--pp-t-reveal) var(--pp-ease) var(--pp-delay),
+    scale var(--pp-t-reveal) var(--pp-ease) var(--pp-delay);
+}
+@media (min-width: 1100px) {
+  [data-pp-enter='wait'] [data-pp-item='deal'] {
+    translate: 40px 8px;
+    scale: 0.94;
+    transform-origin: 100% 50%;
+  }
+}
+
+/* ---- The agencies' stamp ------------------------------------------------------------------------------------------ */
+.pp-agencies-card {
+  position: relative;
+}
+.pp-stamp {
+  position: absolute;
+  top: -36px;
+  right: 16px;
+  width: 80px;
+  height: 80px;
+  rotate: -8deg;
+  color: var(--pp-bronze-ink);
+  pointer-events: none;
+}
+/* Room for the seal above the title on phones; on wide cards it sits over the corner, clear of the actions. */
+@media (max-width: 899.98px) {
+  .pp-agencies-card {
+    padding-top: 60px;
+  }
+}
+.pp-stamp text {
+  fill: currentColor;
+  font-family: var(--font-sans);
+  font-size: 7.2px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.pp-stamp-ring {
+  fill: var(--pp-paper);
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+.pp-stamp-inner {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.8;
+  stroke-dasharray: 1.6 2.2;
+}
+.pp-stamp-mark {
+  color: var(--pp-forest);
+}
+@media (min-width: 900px) {
+  .pp-stamp {
+    top: -52px;
+    right: 48px;
+    width: 104px;
+    height: 104px;
+  }
+}
+[data-pp-enter='wait'] [data-pp-item='stamp'] {
+  opacity: 0;
+  scale: 1.6;
+  rotate: -20deg;
+}
+[data-pp-enter='in'] [data-pp-item='stamp'] {
+  /* Pressed down hard and fast, after the card is in. */
+  --pp-delay: calc(var(--pp-t-reveal) * 0.8);
+  transition:
+    opacity var(--pp-t-micro) linear var(--pp-delay),
+    scale var(--pp-t-ui) cubic-bezier(0.5, 0, 0.75, 0) var(--pp-delay),
+    rotate var(--pp-t-ui) var(--pp-ease) var(--pp-delay);
+}
+
+/* ---- The finder connects (components/portal/Finder.tsx) ------------------------------------------------------------ */
+.pp-chat[data-link='wait'] .pp-chat-avatar,
+.pp-chat[data-link='wait'] .pp-chat-status .pp-dot {
+  opacity: 0;
+  scale: 0.6;
+}
+.pp-chat[data-link='linking'] .pp-chat-status .pp-dot {
+  background: var(--pp-bronze);
+  box-shadow: 0 0 0 3px rgb(176 138 87 / 0.22);
+  animation: pp-live 0.9s ease-in-out infinite;
+}
+.pp-chat-avatar,
+.pp-chat-status .pp-dot {
+  transition:
+    opacity var(--pp-t-ui) var(--pp-ease),
+    scale var(--pp-t-reveal) var(--pp-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-chat[data-link='linking'] .pp-chat-status .pp-dot {
+    animation: none;
+  }
+}
+
+/* ---- The 3D viewer in the portal's skin (HomeViewer skin="portal", lote P2.3) -------------------------------------- */
+/* Eclipse's amber and night become the portal's bronze and forest; the controls become the portal's own. */
+.hv[data-skin='portal'] {
+  --corona: #e8d3ae;
+  --corona-deep: var(--pp-bronze);
+  --flare: #fff;
+  --dawn: var(--pp-ivory);
+  --void: var(--pp-forest-night);
+  --night: var(--pp-forest-deep);
+  --radius-card: var(--pp-radius-lg);
+}
+.hv[data-skin='portal'] .hv-modes {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgb(247 244 238 / 0.16);
+  border-radius: 999px;
+  background: rgb(247 244 238 / 0.06);
+}
+.hv[data-skin='portal'] .hv-mode {
+  border: 0;
+  color: rgb(247 244 238 / 0.74);
+  transition:
+    background-color var(--pp-t-ui) var(--pp-ease-soft),
+    color var(--pp-t-ui) var(--pp-ease-soft);
+}
+.hv[data-skin='portal'] .hv-mode:hover {
+  color: #fff;
+}
+.hv[data-skin='portal'] .hv-mode[aria-pressed='true'] {
+  background: var(--pp-ivory);
+  color: var(--pp-forest-deep);
+}
+.hv[data-skin='portal'] .t360-icon {
+  border-radius: var(--pp-radius-sm);
+  border-color: rgb(247 244 238 / 0.16);
+  background: rgb(12 32 28 / 0.62);
+  transition:
+    background-color var(--pp-t-micro) var(--pp-ease-soft),
+    scale var(--pp-t-micro) var(--pp-ease-soft);
+}
+.hv[data-skin='portal'] .t360-icon:hover {
+  background: rgb(18 48 42 / 0.9);
+}
+.hv[data-skin='portal'] .t360-icon:active {
+  scale: 0.94;
+}
+.hv[data-skin='portal'] .t360-icon[aria-pressed='true'] {
+  border-color: var(--pp-ivory);
+  background: var(--pp-ivory);
+  color: var(--pp-forest-deep);
+}
+.hv[data-skin='portal'] .hp-room.is-here {
+  fill: rgb(232 211 174 / 0.3);
+}
+.hv[data-skin='portal'] .hp-cone {
+  fill: rgb(232 211 174 / 0.45);
+}
+.hv[data-skin='portal'] .btn-ghost {
+  border-color: rgb(247 244 238 / 0.3);
+  color: var(--pp-ivory);
+}
+
+/* The staged loader: the home drawn as it is really built, plan → walls → furniture → light. */
+.hv-build {
+  display: grid;
+  gap: 14px;
+  width: min(380px, 100%);
+  padding: 16px;
+  border: 1px solid rgb(247 244 238 / 0.14);
+  border-radius: var(--pp-radius);
+  background: rgb(12 32 28 / 0.74);
+  backdrop-filter: blur(8px);
+  color: var(--pp-ivory);
+  outline: none;
+}
+.hv-build-plan {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.6;
+  padding: 10px;
+  border-radius: var(--pp-radius-sm);
+  background: var(--pp-ivory);
+  overflow: hidden;
+}
+.hv-build-plan svg {
+  position: absolute;
+  inset: 10px;
+  width: calc(100% - 20px);
+  height: calc(100% - 20px);
+}
+.hv-build-plan .hp-room {
+  transition: opacity var(--pp-t-reveal) var(--pp-ease);
+}
+.hv-build-plan[data-build='0'] .hp-room {
+  opacity: 0.18;
+}
+.hv-build-plan :is(.hp-wall, .hp-window, .hp-glass, .hp-swing, .hp-leaf, .hp-party, .hp-rail, .hp-furniture) {
+  opacity: 0;
+  transition: opacity var(--pp-t-reveal) var(--pp-ease);
+}
+.hv-build-plan[data-build='1'] :is(.hp-wall, .hp-party) {
+  opacity: 0.3;
+}
+.hv-build-plan:is([data-build='2'], [data-build='3'], [data-build='4']) :is(.hp-wall, .hp-window, .hp-glass, .hp-swing, .hp-leaf, .hp-party, .hp-rail),
+.hv-build-plan:is([data-build='3'], [data-build='4']) .hp-furniture {
+  opacity: 1;
+}
+/* The light: the sun comes in warm from the north-east. */
+.hv-build-plan::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70% 90% at 85% 0%, rgb(255 206 140 / 0.5), transparent 70%);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity var(--pp-t-scene) var(--pp-ease);
+}
+.hv-build-plan[data-build='4']::after {
+  opacity: 1;
+}
+.hv-build-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  font-size: 0.8125rem;
+}
+.hv-build-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgb(247 244 238 / 0.5);
+  transition: color var(--pp-t-ui) var(--pp-ease-soft);
+}
+.hv-build-steps li[data-state] {
+  color: var(--pp-ivory);
+}
+.hv-build-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: rgb(247 244 238 / 0.35);
+}
+.hv-build-steps li[data-state='now'] .hv-build-dot {
+  background: #e8d3ae;
+  animation: pp-live 0.9s ease-in-out infinite;
+}
+.hv-build-bar {
+  display: block;
+  height: 3px;
+  border-radius: 3px;
+  background: rgb(247 244 238 / 0.14);
+  overflow: hidden;
+}
+.hv-build-bar span {
+  display: block;
+  height: 100%;
+  background: #e8d3ae;
+  transform-origin: 0 50%;
+  transition: scale var(--pp-t-reveal) var(--pp-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hv-build *,
+  .hv-build-plan::after,
+  .hv[data-skin='portal'] :is(.hv-mode, .t360-icon) {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* ---- Data in motion: the auction clock ring and the live lot (components/portal/LiveAuction.tsx) ------------------ */
+.pp-ring {
+  --ring: 64px;
+  --ring-w: 4px;
+  --ring-track: var(--pp-sand-2);
+  --ring-fill: var(--pp-forest);
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--ring);
+  height: var(--ring);
+}
+.pp-ring[data-urgent='true'] {
+  --ring-fill: var(--pp-terra);
+}
+.pp-ring[data-closed='true'] {
+  --ring-fill: var(--pp-bronze);
+}
+/* The disc is cut into a ring by a fixed mask; inside it, two half-discs turn to draw what is left. */
+.pp-ring-disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--ring-track);
+  mask: radial-gradient(circle, transparent calc(50% - var(--ring-w)), #000 calc(50% - var(--ring-w) + 0.5px));
+}
+.pp-ring-half {
+  position: absolute;
+  inset: 0;
+}
+.pp-ring-r {
+  clip-path: inset(0 0 0 50%);
+}
+.pp-ring-l {
+  clip-path: inset(0 50% 0 0);
+}
+.pp-ring-half > span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--ring-fill);
+  transition:
+    rotate 1s linear,
+    background-color var(--pp-t-ui) var(--pp-ease-soft);
+}
+.pp-ring-r > span {
+  clip-path: inset(0 50% 0 0);
+  rotate: var(--r1);
+}
+.pp-ring-l > span {
+  clip-path: inset(0 0 0 50%);
+  rotate: var(--r2);
+}
+.pp-ring-face {
+  position: relative;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pp-live {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pp-live-figures {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+.pp-live-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+.pp-live-amount,
+.pp-live-who {
+  display: block;
+  overflow: hidden;
+}
+.pp-live-amount {
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pp-live-who {
+  font-size: 0.8125rem;
+  opacity: 0.78;
+}
+.pp-live-in {
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pp-live-in {
+    animation: pp-bid-in var(--pp-t-reveal) var(--pp-ease) both;
+  }
+}
+@keyframes pp-bid-in {
+  from {
+    opacity: 0;
+    translate: 0 70%;
+  }
+}
+/* On the dark band. */
+.pp-band .pp-ring {
+  --ring-track: rgb(247 244 238 / 0.16);
+  --ring-fill: #e8d3ae;
+}
+.pp-band .pp-ring[data-urgent='true'] {
+  --ring-fill: #e58a72;
+}
+.pp-lot .pp-live {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgb(247 244 238 / 0.14);
+}
+.pp-lot .pp-live-amount {
+  color: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-ring-half > span {
+    transition: none;
+  }
+}
+/* The room: the clock is the ring; before entering, the lot as it is right now. */
+.auc-clock .pp-ring {
+  --ring: 58px;
+}
+.auc-clock .pp-ring-face {
+  font-size: 0.8125rem;
+}
+.auc-live {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--pp-bg);
 }

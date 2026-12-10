@@ -91,6 +91,10 @@ Eclipse-Web**: si algo no está acá, manda su `CLAUDE.md`.
 - **Buscador que conversa** (`Finder.tsx` + `lib/homes/concierge.ts`): guiado, guion fijo, listas de palabras de
   `portal.finder.words`, sin «IA». Mapa ilustrado de una ciudad ficticia (`CityMap.tsx`, `map` de cada aviso en 1000 × 640).
 - Un solo acento: con una subasta al lado, el visor va con `primary={false}`.
+- Cargas y datos en vivo (tramo C): carga del logo solo en la primera visita (`Loader.tsx`, tope 1,2 s), visor armado por
+  etapas reales (`createEngineStaged`) con la piel del portal, y una **subasta simulada compartida** (`lib/homes/auctionClock.ts`,
+  con semilla) que la banda, `/subastas/` y la sala muestran igual. Un precio en un componente de cliente se formatea con
+  `lib/homes/money.ts`, nunca importando `listings.ts` (trae todas las casas).
 
 ## La experiencia (lote 3.5)
 

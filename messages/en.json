@@ -1467,7 +1467,14 @@
       "arrived": "You're in the {room}.",
       "canvas": "360 view of the {room}. Drag or use the arrows to look around.",
       "open": "See detail: {title}",
-      "demoBadge": "Demo"
+      "demoBadge": "Demo",
+      "build": {
+        "label": "Building the home",
+        "plan": "Plan",
+        "walls": "Walls",
+        "furniture": "Furniture",
+        "light": "Light"
+      }
     },
     "modes": {
       "label": "How to see it",
@@ -1810,7 +1817,10 @@
         "increment": "Each bid adds at least {amount}.",
         "extend": "A bid in the last {s} seconds puts the clock back to {s} seconds.",
         "reserve": "There's a reserve price: if it isn't reached, there's no sale."
-      }
+      },
+      "opensIn": "Opens in",
+      "closed": "Room closed · simulation",
+      "clock": "Auction clock"
     },
     "auctions": {
       "label": "Auctions",
@@ -1840,7 +1850,8 @@
       "whatsapp": "Message us on WhatsApp",
       "message": "Hi, I saw the demo 3D property portal of Eclipse for real estate and I want one like it for my agency.",
       "demo": "See the system demo",
-      "tour": "See the 360 tour"
+      "tour": "See the 360 tour",
+      "stamp": "Your portal in 3D · made by Eclipse ·"
     },
     "city": "Lumen",
     "place": "{barrio}, {city}",
@@ -1990,7 +2001,8 @@
         },
         "rooms": "rooms,room,bedroom,bedrooms",
         "numbers": "one,two,three,four,five,six"
-      }
+      },
+      "connecting": "Connecting…"
     },
     "band": {
       "label": "Live auctions",

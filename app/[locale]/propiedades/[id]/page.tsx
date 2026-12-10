@@ -17,6 +17,7 @@ import { FACT_ICON, FEATURE_ICON } from '@/components/portal/icons';
 import { ListingCard } from '@/components/portal/ListingCard';
 import { ListingGallery } from '@/components/portal/ListingGallery';
 import { PortalFooter, PortalHeader } from '@/components/portal/PortalChrome';
+import { PortalLoader } from '@/components/portal/Loader';
 import { portalTexts } from '@/components/portal/texts';
 import { absoluteUrl, BASE_PATH } from '@/lib/env';
 import { LISTINGS } from '@/lib/homes/listings';
@@ -71,6 +72,9 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
   const place = t('place', { barrio, city: t('city') });
   const viewer = viewerText(th, home, name, l);
   const { price, note } = priceTexts(t, listing, l);
+  // The price as parts, so it can run up to its value when it comes into view (Tally).
+  const self = cardData(t, listing, l, '');
+  const runningPrice = <Tally value={self.priceValue} around={self.priceAround} locale={l} />;
   const core = coreBounds(home);
   const meters = (n: number) => th('plan.meters', { m: decimal(l, n) });
   const a = listing.auction;
@@ -82,6 +86,7 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
 
   return (
     <div className="pp">
+      <PortalLoader brand={header.brand} sub={header.brandSub} />
       <a href="#contenido" className="sr-only-focusable pp-skip">
         {t('skip')}
       </a>
@@ -126,7 +131,7 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
                 {name} · {place}
               </p>
               <p className="pp-price-mobile">
-                <span className="pp-price pp-price-xl">{price}</span>
+                <span className="pp-price pp-price-xl">{runningPrice}</span>
                 {note ? <span className="pp-card-note">{note}</span> : null}
               </p>
             </header>
@@ -173,12 +178,12 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
           <aside className="pp-aside" aria-label={t('listing.sticky')}>
             {a ? (
               <div id="subasta" className="pp-aside-card">
-                <AuctionRoom auction={a} locale={l} text={auction()} />
+                <AuctionRoom id={id} auction={a} locale={l} text={auction()} />
               </div>
             ) : (
               <div className="pp-aside-card pp-aside-price">
                 <p className="pp-aside-label">{t('listing.price')}</p>
-                <p className="pp-price pp-price-xl">{price}</p>
+                <p className="pp-price pp-price-xl">{runningPrice}</p>
                 {note ? <p className="pp-card-note">{note}</p> : null}
                 <a href="#recorrido" className="pp-btn pp-btn-solid pp-btn-block">
                   <I.tour aria-hidden size={18} />
